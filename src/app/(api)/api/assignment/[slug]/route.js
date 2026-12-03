@@ -5,8 +5,6 @@
  **/
 import 'server-only';
 
-// authentication
-import {auth} from "@/auth";
 // database
 import {pool} from "@/lib/pool";
 
@@ -14,20 +12,16 @@ import {pool} from "@/lib/pool";
 // Endpoint: /api/assignment/4  ( 4 is path 4)
 export async function GET(request, {params}) {
   try {
-        // Get user from session and hist hithub_id
-        //const session = await auth();
-        //const github_id = session.user.id;
-        const path = await params;
-        //const path = new URL(request.url).pathname.split("/").pop();
-        if(!path || path < 0) {
+        const slug = await params;
+        if(!slug || slug < 0) {
                 return Response.json(
-                      { error: "Please provide a path"}, {status: 203}
+                      { error: "Please provide a slug"}, {status: 203}
                 )
         }
 
         // Select only fields that are safe to return.
         const result = await pool.query(
-                `SELECT * from assignment WHERE path_id=$1;`, [path]
+                `SELECT * from assignment WHERE path_id=$1;`, [slug]
         );
 
         return Response.json(result.rows);
