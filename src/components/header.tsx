@@ -1,11 +1,13 @@
 "use client"
 
 import Link from "next/link"
+import Image from 'next/image'
 import { usePathname } from "next/navigation"
 import { Menu } from "lucide-react"
 
 import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { buttonVariants } from "@/components/ui/button"
+
 import {
   Sheet,
   SheetClose,
@@ -22,7 +24,7 @@ const links = [
   { href: "/roadmap", label: "Roadmap" },
 ]
 
-export default function Header() {
+export default function Header({ user }) {
   const pathname = usePathname()
 
   function linkClass(href: string) {
@@ -97,7 +99,13 @@ export default function Header() {
             </li>
           ))}
         </ul>
-
+              <Image
+                      src={user.image}
+                      width={50}
+                      height={50}
+                      alt={user.name + "'s user profile picture"}
+              />
+              {user.name}
         <ThemeToggle />
       </nav>
     </header>
