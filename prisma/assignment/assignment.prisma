@@ -1,6 +1,7 @@
 model assignment {
         uuid            String          @id @default(uuid(7)) @db.Uuid
         title           String
+        slug            String          @unique
         description     String
         icon            String
         assignment_type assignment_type

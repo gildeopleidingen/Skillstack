@@ -1,6 +1,7 @@
 model quest {
         uuid String @id @default(uuid(7)) @db.Uuid
         name String
+        slug String
 
         tracks track[]
 }
