@@ -15,6 +15,7 @@ model track {
         paths      path[]
 }
 
+// A path is a track and assignment
 model path {
         uuid  String @id @default(uuid(7)) @db.Uuid
         order Int

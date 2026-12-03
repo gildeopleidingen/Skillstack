@@ -2,7 +2,7 @@
 
 export default async function roadmap() {
 
-        const response = await fetch( `${process.env.API_URL}/quest` );
+        const response = await fetch( `${process.env.API_URL}/quests` );
         console.log("app/(site)/roadmap.ts -- response: ", response);
 
         if (!response.ok) {
@@ -11,12 +11,7 @@ export default async function roadmap() {
      
         const quests = await response.json();
         console.log("app/(site)/roadmap.ts -- quests: ", quests);
-        
-        for(let i=0; i < quests.length;i++) {
-                let quest = quests[i];
-                let uuid = quest.uuid;
-                // get tracks
-        }
+
 
         return (
                 <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
@@ -25,8 +20,8 @@ export default async function roadmap() {
                 <ul>                
                 {
                         quests.map(q => (
-                                <li key={q.uuid}>
-                                        {q.name}
+                                <li key={q.uuid}> 
+                                        <a href={"/quest/" + q.slug}>{q.name} click me!!!!!!!!!!</a>
                                 </li>
                         ))
                 }
