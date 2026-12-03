@@ -1,20 +1,17 @@
-import { db, connectDB } from "@/lib/db";
 
 export default async function assignment() {
 
-        // await connectDB();
-  
-        // const assignments = await db.assignment.findMany();
-        // console.log('assignments from DB: ', assignment);
+        // TODO get slug
 
-        const response = await fetch(`${process.env.API_URL}/assignment/1`, {
+        const response = await fetch(`${process.env.API_URL}/assignment/hello-world-cpp`, {
                 cache: "no-store", // fetch fresh data on each request
         });
 
         console.log('app/(site)/assignment/page.tsx -- response: ', response);
 
         if (!response.ok) {
-                throw new Error("Failed to fetch users");
+                // TODO return json
+                throw new Error("Failed to fetch assignment");
         }
 
         const assignments = await response.json();
