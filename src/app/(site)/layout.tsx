@@ -3,9 +3,10 @@ import Header from '@/components/header';
 import Footer from '@/components/footer';
 
 import { auth } from "@/auth";
-const session = await auth();
 
-export default function SiteLayout({children}: {children: React.ReactNode}) {
+
+export default async function SiteLayout({children}: {children: React.ReactNode}) {
+        const session = await auth();
         return (
                   <div className="flex min-h-dvh flex-col">
                       <Header user={session.user} />
