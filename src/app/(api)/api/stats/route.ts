@@ -47,21 +47,21 @@ export async function GET() {
         name: String(row.name ?? row.title ?? row.naam ?? row.slug ?? `Tech ${idx + 1}`),
       }));
     } catch {
-      // Geen tech-rijen of afwijkende structuur
+      // No tech rows or unexpected structure
     }
 
     try {
       const subRes = await pool.query("SELECT * FROM public.submission");
       submissions = subRes.rows;
     } catch {
-      // Negeer bij afwijkende tabel/kolommen
+      // Ignore unexpected tables or columns
     }
 
     try {
       const assignRes = await pool.query("SELECT * FROM public.assignment");
       assignments = assignRes.rows;
     } catch {
-      // Negeer bij afwijkende tabel/kolommen
+      // Ignore unexpected tables or columns
     }
 
     const totalSubmissions = submissions.length;
@@ -99,7 +99,7 @@ export async function GET() {
         }
       }
 
-      // Als er geen directe tekstmatch per taal is, gebruik het werkelijke totaal uit de DB
+      // If no direct language text match exists, use the actual total from the database
       const ervaring = matchedCount > 0 ? matchedCount : totalSubmissions;
       const actualiteit = calcActualiteitFromTimestamp(latestTs, ervaring);
 

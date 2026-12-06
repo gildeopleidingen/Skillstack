@@ -26,19 +26,19 @@ type StatsPerTech = Record<
 >;
 
 export default function PortfolioPage() {
-  // 1. Personalisatie
+  // 1. Personalization
   const [naam, setNaam] = useState("");
   const [titel, setTitel] = useState("");
   const [bio, setBio] = useState("");
   const [customCss, setCustomCss] = useState("");
 
-  // 2. Leerroutes (komt uit /api/path of opgeslagen portfolio)
+  // 2. Learning paths (loaded from /api/path or the saved portfolio)
   const [leerroutes, setLeerroutes] = useState<LeerrouteItem[]>([]);
 
-  // 3. Talen / frameworks (komt uit /api/tech of opgeslagen portfolio)
+  // 3. Languages / frameworks (loaded from /api/tech or the saved portfolio)
   const [talen, setTalen] = useState<TaalState[]>([]);
 
-  // 4. Highlights & extra links + video upload
+  // 4. Highlights, extra links, and video upload
   const [highlightTitel, setHighlightTitel] = useState("");
   const [highlightOmschrijving, setHighlightOmschrijving] = useState("");
   const [inzendingLink, setInzendingLink] = useState("");
@@ -48,7 +48,7 @@ export default function PortfolioPage() {
   const [videoBestandNaam, setVideoBestandNaam] = useState("");
   const [videoFile, setVideoFile] = useState<File | null>(null);
 
-  // Opslaan status
+  // Save status
   const [isOpslaanBezig, setIsOpslaanBezig] = useState(false);
   const [melding, setMelding] = useState("");
 
@@ -266,7 +266,7 @@ export default function PortfolioPage() {
     }
   }
 
-  // Score (1 - 5) o.b.v. interesse, zelfbeoordeling, actualiteit en ervaring
+  // Score (1 - 5) based on interest, self-assessment, relevance, and experience
   const berekenScoreGetal = (
     interesse: number,
     zelfbeoordeling: number,
@@ -287,7 +287,7 @@ export default function PortfolioPage() {
     return berekenScoreGetal(interesse, zelfbeoordeling, ervaring, actualiteit).toFixed(1);
   };
 
-  // Leerroute-overstijgend beheersingsniveau van programmeerprincipes (1 - 5)
+  // Cross-learning-path mastery level for programming principles (1 - 5)
   const berekenPrincipesNiveau = () => {
     if (talen.length === 0) return "0.0";
 
@@ -323,7 +323,7 @@ export default function PortfolioPage() {
 
   return (
     <div className="min-h-screen bg-zinc-50 p-8 text-zinc-900">
-      {/* Eigen CSS toepassen */}
+      {/* Apply custom CSS */}
       {customCss && <style>{customCss}</style>}
 
       <div className="mx-auto max-w-4xl space-y-8">
@@ -348,7 +348,7 @@ export default function PortfolioPage() {
           </div>
         </header>
 
-        {/* 1. Personalisatie */}
+        {/* 1. Personalization */}
         <section className="rounded-lg bg-white p-6 shadow-sm space-y-4">
           <h2 className="text-xl font-semibold">1. Over mij</h2>
 
@@ -399,7 +399,7 @@ export default function PortfolioPage() {
           </div>
         </section>
 
-        {/* 2. Leerroutes */}
+        {/* 2. Learning paths */}
         <LeerroutesSectie
           leerroutes={leerroutes}
           onToggle={(index) => {
@@ -409,7 +409,7 @@ export default function PortfolioPage() {
           }}
         />
 
-        {/* 3. Programmeertalen & frameworks */}
+        {/* 3. Programming languages and frameworks */}
         <section className="rounded-lg bg-white p-6 shadow-sm space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xl font-semibold">3. Talen & Frameworks (schaal 1-5)</h2>
@@ -477,7 +477,7 @@ export default function PortfolioPage() {
           ))}
         </section>
 
-        {/* 4. Highlights & Links */}
+        {/* 4. Highlights and links */}
         <section className="rounded-lg bg-white p-6 shadow-sm space-y-4">
           <h2 className="text-xl font-semibold">4. Highlights & Projectlinks</h2>
 
@@ -566,7 +566,7 @@ export default function PortfolioPage() {
           </div>
         </section>
 
-        {/* Live Voorbeeld van het Portfolio */}
+        {/* Live portfolio preview */}
         <PortfolioOverzicht
           naam={naam}
           titel={titel}
