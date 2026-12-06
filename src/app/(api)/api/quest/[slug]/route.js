@@ -72,17 +72,18 @@ export async function GET(request, { params }) {
         quest.tracks.push(track);
       }
 
+      // TODO have to look into, should we group these?
       if (track && row.path_uuid) {
         track.paths.push({
-          path_uuid: row.path_uuid,
-          path_order: row.path_order,
-          assignment: row.assignment_uuid
-            ? {
-                assignment_uuid: row.assignment_uuid,
-                assignment_name: row.assignment_name,
-                assignment_slug: row.assignment_slug,
-              }
-            : null,
+                  path_uuid: row.path_uuid,
+                  path_order: row.path_order,
+                  assignment: row.assignment_uuid
+                    ? {
+                        assignment_uuid: row.assignment_uuid,
+                        assignment_name: row.assignment_name,
+                        assignment_slug: row.assignment_slug,
+                      }
+                    : null,
         });
       }
     }

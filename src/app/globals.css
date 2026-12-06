@@ -133,3 +133,62 @@
         float: left;
         margin: 10px;
 }
+
+.path-tree,
+.assignment-tree {
+  list-style: none;
+  margin: 0.65rem 0 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.path-tree {
+  border-left: 2px solid #53647e;
+}
+
+.path-node,
+.assignment-node {
+  position: relative;
+  padding: 0.35rem 0;
+}
+
+.path-node::before,
+.assignment-node::before {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  left: -1.25rem;
+  width: 1rem;
+  border-top: 2px solid #53647e;
+}
+
+.path-card {
+  display: inline-block;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #53647e;
+  border-radius: 0.6rem;
+  background: #202e42;
+  color: #dbeafe;
+}
+
+.assignment-tree {
+  margin-left: 0.5rem;
+  border-left: 2px solid #71839e;
+}
+
+.assignment-node::before {
+  border-color: #71839e;
+}
+
+.assignment-card {
+  display: inline-block;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #71839e;
+  border-radius: 0.5rem;
+  background: #2b3b52;
+  color: #f1f5f9;
+  font-size: 0.9rem;
+}
+
+.track-title {
+  font-weight: 600;
+}
