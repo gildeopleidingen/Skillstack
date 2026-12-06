@@ -8,6 +8,9 @@ import { cookies } from 'next/headers'
 import Header from '@/components/header'
 import Footer from '@/components/footer'
 
+import { auth } from "@/auth";
+const session = await auth();
+
 export default async function DashboardLayout({
   children
 }: Readonly<{ children: React.ReactNode }>) {
@@ -16,7 +19,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="flex min-h-dvh flex-col">
-  <Header />
+  <Header user={session.user} />
 
   <SidebarProvider
     defaultOpen={defaultOpen}

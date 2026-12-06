@@ -8,7 +8,7 @@ export async function GET() {
   try {
         // Select only fields that are safe to return.
         const result = await pool.query(
-                `SELECT name, slug from quest;`
+                `SELECT uuid, name, slug from quest;`
         );
 
         return Response.json(result.rows);

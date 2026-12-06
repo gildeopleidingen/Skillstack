@@ -21,12 +21,12 @@ export async function GET(request, {params}) {
 
         // Select only fields that are safe to return.
         const result = await pool.query(
-                `SELECT * from assignment WHERE path_id=$1;`, [slug]
+                `SELECT * from assignment WHERE slug=$1;`, [slug]
         );
 
         return Response.json(result.rows);
   } catch (error) {
-    console.error("Failed to fetch users:", error);
+    console.error("Failed to fetch assigment:", error);
     return Response.json(
       { error: "Could not fetch tracks" },
       { status: 500 }
