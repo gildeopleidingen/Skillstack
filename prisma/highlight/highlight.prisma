@@ -1,0 +1,7 @@
+model Highlight {
+  uuid        String   @id @default(uuid(7)) @db.Uuid
+  description String?
+  customCss   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

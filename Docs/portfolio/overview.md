@@ -14,10 +14,10 @@ Run the following SQL script in DBeaver or `psql` to create the `public.portfoli
 
 ```sql
 CREATE TABLE IF NOT EXISTS public.portfolio (
-  id SERIAL PRIMARY KEY,
-  naam TEXT NOT NULL DEFAULT '',
-  titel TEXT NOT NULL DEFAULT '',
-  bio TEXT NOT NULL DEFAULT '',
+  //id SERIAL PRIMARY KEY,
+  //naam TEXT NOT NULL DEFAULT '',
+  //titel TEXT NOT NULL DEFAULT '',
+  //bio TEXT NOT NULL DEFAULT '',
   custom_css TEXT NOT NULL DEFAULT '',
   leerroutes JSONB NOT NULL DEFAULT '[]'::jsonb,
   talen JSONB NOT NULL DEFAULT '[]'::jsonb,

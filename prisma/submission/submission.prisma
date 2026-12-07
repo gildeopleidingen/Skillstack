@@ -9,6 +9,11 @@ model submission {
 
   submitted_code String
 
+  repoUrl       String?
+  previewUrl    String?
+  videoUrl      String?
+  videoFileName String?
+
   completed_at DateTime? @db.Timestamp(0)
   result       String?
   score        Int?

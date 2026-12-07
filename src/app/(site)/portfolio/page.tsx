@@ -1,645 +1,903 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { LeerroutesSectie, type LeerrouteItem } from "@/components/portfolio/LeerroutesSectie";
-import { PortfolioOverzicht } from "@/components/portfolio/PortfolioOverzicht";
+import React, { useEffect, useState } from "react";
 
-type UserItem = {
-  github_id: string | number | null;
-  email: string | null;
+type HighlightItem = {
+  id: string;
+  description: string;
+  submissionUrl?: string;
+  createdAt?: string;
 };
 
-type PathRow = Record<string, unknown>;
-
-type TaalState = {
+type TechMetric = {
   slug: string;
   name: string;
-  interesse: number;
-  zelfbeoordeling: number;
-  voltooideOpdrachten: number;
-  actualiteit: number;
+  assignmentCount: number;
+  completedCount: number;
+  recency: number;
+  interest: number;
+  selfRating: number;
+  opinion: string;
 };
 
-type StatsPerTech = Record<
-  string,
-  { voltooideOpdrachten: number; actualiteit: number }
->;
+type SubmissionItem = {
+  uuid: string;
+  assignmentUuid: string;
+  assignmentTitle: string;
+  assignmentSlug: string;
+  assignmentType: string;
+  techName: string;
+  completedAt: string | null;
+  result: string | null;
+  score: number | null;
+  repoUrl: string;
+  previewUrl: string;
+  videoUrl: string;
+  videoFileName: string;
+};
+
+type PortfolioData = {
+  id?: string;
+  name: string;
+  title: string;
+  bio: string;
+  custom_css: string;
+  learning_paths: string[];
+  languages: string[];
+  techMetrics: TechMetric[];
+  submissions: SubmissionItem[];
+  highlight_description: string;
+  submissionUrl: string;
+  repoUrl: string;
+  previewUrl: string;
+  videoUrl: string;
+  videoFileName: string;
+  updated_at?: string;
+};
+
+const EMPTY_PORTFOLIO: PortfolioData = {
+  name: "",
+  title: "",
+  bio: "",
+  custom_css: "",
+  learning_paths: [],
+  languages: [],
+  techMetrics: [],
+  submissions: [],
+  highlight_description: "",
+  submissionUrl: "",
+  repoUrl: "",
+  previewUrl: "",
+  videoUrl: "",
+  videoFileName: "",
+};
+
+function clamp1to5(val: unknown, fallback = 3): number {
+  const n = Number(val);
+  if (Number.isNaN(n)) return fallback;
+  return Math.min(5, Math.max(1, Math.round(n)));
+}
+
+function computeTechScore(m: TechMetric): number {
+  const interestScore = (clamp1to5(m.interest) / 5) * 25;
+  const selfScore = (clamp1to5(m.selfRating) / 5) * 25;
+  const recencyScore = (clamp1to5(m.recency) / 5) * 20;
+  const experienceScore = Math.min(30, m.completedCount * 5);
+  return Math.round(
+    Math.min(100, interestScore + selfScore + recencyScore + experienceScore)
+  );
+}
+
+function parseStringList(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+  if (typeof value === "string" && value.trim()) {
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed)) {
+        return parsed.map((item) => String(item).trim()).filter(Boolean);
+      }
+    } catch {
+      return value
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+  }
+  return [];
+}
+
+function normalizePortfolio(
+  raw: Record<string, unknown> | null | undefined
+): PortfolioData {
+  if (!raw || typeof raw !== "object") return { ...EMPTY_PORTFOLIO };
+
+  return {
+    id: typeof raw.id === "string" ? raw.id : undefined,
+    name: String(raw.name ?? raw.naam ?? ""),
+    title: String(raw.title ?? raw.titel ?? ""),
+    bio: String(raw.bio ?? ""),
+    custom_css: String(raw.custom_css ?? raw.customCss ?? ""),
+    learning_paths: parseStringList(raw.learning_paths ?? raw.leerroutes),
+    languages: parseStringList(raw.languages ?? raw.talen),
+    techMetrics: Array.isArray(raw.techMetrics)
+      ? (raw.techMetrics as TechMetric[]).map((m) => ({
+          ...m,
+          interest: clamp1to5(m.interest, 3),
+          selfRating: clamp1to5(m.selfRating, 3),
+          opinion: typeof m.opinion === "string" ? m.opinion : "",
+        }))
+      : [],
+    submissions: Array.isArray(raw.submissions)
+      ? (raw.submissions as SubmissionItem[])
+      : [],
+    highlight_description: String(
+      raw.highlight_description ??
+        raw.highlightOmschrijving ??
+        raw.description ??
+        ""
+    ),
+    submissionUrl: String(raw.submissionUrl ?? raw.submission_url ?? ""),
+    repoUrl: String(raw.repoUrl ?? raw.repo_url ?? raw.repoLink ?? ""),
+    previewUrl: String(
+      raw.previewUrl ?? raw.preview_url ?? raw.previewLink ?? ""
+    ),
+    videoUrl: String(raw.videoUrl ?? raw.video_url ?? raw.videoLink ?? ""),
+    videoFileName: String(
+      raw.videoFileName ?? raw.video_file_name ?? raw.videoBestandNaam ?? ""
+    ),
+    updated_at:
+      typeof raw.updated_at === "string"
+        ? raw.updated_at
+        : typeof raw.updatedAt === "string"
+        ? raw.updatedAt
+        : undefined,
+  };
+}
 
 export default function PortfolioPage() {
-  // 1. Personalization
-  const [naam, setNaam] = useState("");
-  const [titel, setTitel] = useState("");
-  const [bio, setBio] = useState("");
-  const [customCss, setCustomCss] = useState("");
-
-  // 2. Learning paths (loaded from /api/path or the saved portfolio)
-  const [leerroutes, setLeerroutes] = useState<LeerrouteItem[]>([]);
-
-  // 3. Languages / frameworks (loaded from /api/tech or the saved portfolio)
-  const [talen, setTalen] = useState<TaalState[]>([]);
-
-  // 4. Highlights, extra links, and video upload
-  const [highlightTitel, setHighlightTitel] = useState("");
-  const [highlightOmschrijving, setHighlightOmschrijving] = useState("");
-  const [inzendingLink, setInzendingLink] = useState("");
-  const [repoLink, setRepoLink] = useState("");
-  const [previewLink, setPreviewLink] = useState("");
-  const [videoLink, setVideoLink] = useState("");
-  const [videoBestandNaam, setVideoBestandNaam] = useState("");
+  const [form, setForm] = useState<PortfolioData>({ ...EMPTY_PORTFOLIO });
+  const [learningPathsInput, setLearningPathsInput] = useState("");
+  const [languagesInput, setLanguagesInput] = useState("");
   const [videoFile, setVideoFile] = useState<File | null>(null);
 
-  // Save status
-  const [isOpslaanBezig, setIsOpslaanBezig] = useState(false);
-  const [melding, setMelding] = useState("");
+  const [highlights, setHighlights] = useState<HighlightItem[]>([]);
+  const [selectedHighlightId, setSelectedHighlightId] = useState<string>("all");
+  const [newHighlightDescription, setNewHighlightDescription] = useState("");
+  const [newHighlightSubmissionUrl, setNewHighlightSubmissionUrl] = useState("");
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSavingPortfolio, setIsSavingPortfolio] = useState(false);
+  const [isAddingHighlight, setIsAddingHighlight] = useState(false);
 
   useEffect(() => {
-    let heeftOpgeslagenPortfolio = false;
+    let active = true;
 
-    async function laadPortfolio() {
+    async function loadFromDatabase() {
+      setIsLoading(true);
       try {
-        const res = await fetch("/api/portfolio", { cache: "no-store" });
-        if (!res.ok) return;
-
-        const data = await res.json();
-        if (!data) return;
-
-        heeftOpgeslagenPortfolio = true;
-        setNaam(data.naam ?? "");
-        setTitel(data.titel ?? "");
-        setBio(data.bio ?? "");
-        setCustomCss(data.custom_css ?? "");
-        if (Array.isArray(data.leerroutes)) {
-          setLeerroutes(data.leerroutes);
-        }
-        if (Array.isArray(data.talen)) {
-          setTalen(
-            data.talen.map((t: Partial<TaalState>) => ({
-              slug: String(t.slug ?? "taal"),
-              name: String(t.name ?? "Onbekend"),
-              interesse: Number(t.interesse ?? 1),
-              zelfbeoordeling: Number(t.zelfbeoordeling ?? 1),
-              voltooideOpdrachten: Number(t.voltooideOpdrachten ?? 0),
-              actualiteit: Number(t.actualiteit ?? 1),
-            }))
-          );
-        }
-        setHighlightTitel(data.highlight_titel ?? "");
-        setHighlightOmschrijving(data.highlight_omschrijving ?? "");
-        setInzendingLink(data.inzending_link ?? "");
-        setRepoLink(data.repo_link ?? "");
-        setPreviewLink(data.preview_link ?? "");
-        setVideoLink(data.video_link ?? "");
-        setVideoBestandNaam(data.video_bestand_naam ?? "");
-      } catch (err) {
-        console.error("Kon portfolio niet laden:", err);
-      }
-    }
-
-    async function laadGebruiker() {
-      try {
-        const res = await fetch("/api/user", { cache: "no-store" });
-        if (!res.ok) return;
-
-        const users: UserItem[] = await res.json();
-        if (users.length > 0 && !heeftOpgeslagenPortfolio) {
-          const eerste = users[0];
-          const standaardNaam =
-            eerste.github_id ? String(eerste.github_id) : eerste.email ?? "";
-          if (standaardNaam) {
-            setNaam((huidigeNaam) => huidigeNaam || standaardNaam);
-          }
-        }
-      } catch (err) {
-        console.error("Kon gebruiker niet laden:", err);
-      }
-    }
-
-    async function laadLeerroutes() {
-      try {
-        const res = await fetch("/api/path", { cache: "no-store" });
-        if (!res.ok) return;
-
-        const rows: PathRow[] = await res.json();
-        if (Array.isArray(rows) && !heeftOpgeslagenPortfolio) {
-          const omgezet = rows.map((row, idx) => {
-            const titelWaarde =
-              row.name ?? row.title ?? row.naam ?? `Leerroute ${idx + 1}`;
-            const idWaarde = row.slug ?? row.uuid ?? row.id ?? `route-${idx + 1}`;
-            return {
-              id: String(idWaarde),
-              naam: String(titelWaarde),
-              zichtbaar: true,
-            };
-          });
-          setLeerroutes(omgezet);
-        }
-      } catch (err) {
-        console.error("Kon leerroutes niet laden:", err);
-      }
-    }
-
-    async function laadTalenEnStats() {
-      try {
-        const [techRes, statsRes] = await Promise.all([
-          fetch("/api/tech", { cache: "no-store" }),
-          fetch("/api/stats", { cache: "no-store" }),
+        const [portfolioRes, highlightsRes] = await Promise.all([
+          fetch("/api/portfolio", { cache: "no-store" }),
+          fetch("/api/highlight", { cache: "no-store" }),
         ]);
 
-        let perTech: StatsPerTech = {};
-        if (statsRes.ok) {
-          const statsData = await statsRes.json();
-          perTech = statsData?.perTech ?? {};
+        if (portfolioRes.ok) {
+          const pData = await portfolioRes.json();
+          const record = Array.isArray(pData)
+            ? pData[0]
+            : pData?.portfolio ?? pData;
+          if (active) {
+            const normalized = normalizePortfolio(record);
+            setForm(normalized);
+            setLearningPathsInput(normalized.learning_paths.join(", "));
+            setLanguagesInput(normalized.languages.join(", "));
+          }
         }
 
-        if (techRes.ok) {
-          const data: { slug: string; name: string }[] = await techRes.json();
-          if (Array.isArray(data) && !heeftOpgeslagenPortfolio) {
-            setTalen(
-              data.map((item) => {
-                const techStat = perTech[item.slug] ?? {
-                  voltooideOpdrachten: 0,
-                  actualiteit: 1,
-                };
-                return {
-                  slug: item.slug,
-                  name: item.name,
-                  interesse: 1,
-                  zelfbeoordeling: 1,
-                  voltooideOpdrachten: Number(techStat.voltooideOpdrachten ?? 0),
-                  actualiteit: Number(techStat.actualiteit ?? 1),
-                };
-              })
-            );
-          } else if (heeftOpgeslagenPortfolio && Object.keys(perTech).length > 0) {
-            setTalen((huidige) =>
-              huidige.map((t) => {
-                const techStat = perTech[t.slug];
-                if (!techStat) return t;
-                return {
-                  ...t,
-                  voltooideOpdrachten: Number(techStat.voltooideOpdrachten ?? t.voltooideOpdrachten),
-                  actualiteit: Number(techStat.actualiteit ?? t.actualiteit),
-                };
-              })
+        if (highlightsRes.ok) {
+          const hData = await highlightsRes.json();
+          const list = Array.isArray(hData) ? hData : hData?.highlights ?? [];
+          if (active) {
+            setHighlights(
+              list.map((h: Record<string, unknown>, idx: number) => ({
+                id: String(h.uuid ?? h.id ?? idx),
+                description: String(h.description ?? h.omschrijving ?? ""),
+                submissionUrl:
+                  typeof h.submissionUrl === "string"
+                    ? h.submissionUrl
+                    : undefined,
+                createdAt:
+                  typeof h.createdAt === "string" ? h.createdAt : undefined,
+              }))
             );
           }
         }
       } catch (err) {
-        console.error("Kon talen en stats niet laden:", err);
+        console.error("Failed to load portfolio data:", err);
+        if (active) {
+          setErrorMessage("Kon gegevens niet laden uit de database.");
+        }
+      } finally {
+        if (active) setIsLoading(false);
       }
     }
 
-    async function laadAlles() {
-      await laadPortfolio();
-      await Promise.all([laadGebruiker(), laadLeerroutes(), laadTalenEnStats()]);
-    }
-
-    laadAlles();
+    loadFromDatabase();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  async function slaPortfolioOp() {
-    setIsOpslaanBezig(true);
-    setMelding("");
+  function updateField<K extends keyof PortfolioData>(
+    key: K,
+    value: PortfolioData[K]
+  ) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  function updateTechField(
+    slug: string,
+    field: "interest" | "selfRating" | "opinion",
+    val: number | string
+  ) {
+    setForm((prev) => ({
+      ...prev,
+      techMetrics: prev.techMetrics.map((m) =>
+        m.slug === slug
+          ? {
+              ...m,
+              interest:
+                field === "interest" ? clamp1to5(val, m.interest) : m.interest,
+              selfRating:
+                field === "selfRating"
+                  ? clamp1to5(val, m.selfRating)
+                  : m.selfRating,
+              opinion: field === "opinion" ? String(val) : m.opinion,
+            }
+          : m
+      ),
+    }));
+  }
+
+  async function handleSavePortfolio(e: React.FormEvent) {
+    e.preventDefault();
+    setStatusMessage(null);
+    setErrorMessage(null);
+    setIsSavingPortfolio(true);
+
+    const learningPaths = parseStringList(learningPathsInput);
+    const languages = parseStringList(languagesInput);
+    const skillPrefs = form.techMetrics.map((m) => ({
+      slug: m.slug,
+      name: m.name,
+      interest: clamp1to5(m.interest),
+      selfRating: clamp1to5(m.selfRating),
+      opinion: m.opinion,
+    }));
 
     try {
       let res: Response;
 
       if (videoFile) {
-        const formData = new FormData();
-        formData.append("naam", naam);
-        formData.append("titel", titel);
-        formData.append("bio", bio);
-        formData.append("customCss", customCss);
-        formData.append("leerroutes", JSON.stringify(leerroutes));
-        formData.append("talen", JSON.stringify(talen));
-        formData.append("highlightTitel", highlightTitel);
-        formData.append("highlightOmschrijving", highlightOmschrijving);
-        formData.append("inzendingLink", inzendingLink);
-        formData.append("repoLink", repoLink);
-        formData.append("previewLink", previewLink);
-        formData.append("videoLink", videoLink);
-        formData.append("videoBestandNaam", videoBestandNaam);
-        formData.append("videoFile", videoFile);
+        const fd = new FormData();
+        fd.append("name", form.name);
+        fd.append("title", form.title);
+        fd.append("bio", form.bio);
+        fd.append("custom_css", form.custom_css);
+        fd.append("learning_paths", JSON.stringify(learningPaths));
+        fd.append("languages", JSON.stringify(languages));
+        fd.append("skillPreferences", JSON.stringify(skillPrefs));
+        fd.append("highlight_description", form.highlight_description);
+        fd.append("submissionUrl", form.submissionUrl);
+        fd.append("repoUrl", form.repoUrl);
+        fd.append("previewUrl", form.previewUrl);
+        fd.append("videoUrl", form.videoUrl);
+        fd.append("videoFileName", form.videoFileName);
+        fd.append("videoFile", videoFile);
 
         res = await fetch("/api/portfolio", {
           method: "POST",
-          body: formData,
+          body: fd,
         });
       } else {
+        const payload = {
+          ...form,
+          learning_paths: learningPaths,
+          languages,
+          skillPreferences: skillPrefs,
+        };
+
         res = await fetch("/api/portfolio", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            naam,
-            titel,
-            bio,
-            customCss,
-            leerroutes,
-            talen,
-            highlightTitel,
-            highlightOmschrijving,
-            inzendingLink,
-            repoLink,
-            previewLink,
-            videoLink,
-            videoBestandNaam,
-          }),
+          body: JSON.stringify(payload),
         });
       }
 
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setMelding("Opslaan mislukt.");
-        return;
+        throw new Error(data?.error || "Kon portfolio niet opslaan.");
       }
 
-      const opgeslagen = await res.json();
-      if (opgeslagen?.video_bestand_naam) {
-        setVideoBestandNaam(opgeslagen.video_bestand_naam);
-      }
+      const saved = normalizePortfolio(
+        Array.isArray(data) ? data[0] : data?.portfolio ?? data
+      );
+      setForm((prev) => ({
+        ...prev,
+        ...saved,
+        techMetrics:
+          saved.techMetrics.length > 0 ? saved.techMetrics : prev.techMetrics,
+        submissions:
+          saved.submissions.length > 0 ? saved.submissions : prev.submissions,
+      }));
       setVideoFile(null);
-      setMelding("Portfolio opgeslagen in de database!");
+      setStatusMessage("Portfolio opgeslagen.");
     } catch (err) {
-      console.error("Fout bij opslaan:", err);
-      setMelding("Er ging iets mis bij het opslaan.");
+      setErrorMessage(
+        err instanceof Error ? err.message : "Opslaan mislukt."
+      );
     } finally {
-      setIsOpslaanBezig(false);
+      setIsSavingPortfolio(false);
     }
   }
 
-  // Score (1 - 5) based on interest, self-assessment, relevance, and experience
-  const berekenScoreGetal = (
-    interesse: number,
-    zelfbeoordeling: number,
-    ervaring: number,
-    actualiteit: number
-  ) => {
-    const ervaringScore = Math.min(5, ervaring);
-    const actualiteitScore = Math.min(5, Math.max(1, actualiteit));
-    return (interesse + zelfbeoordeling + ervaringScore + actualiteitScore) / 4;
-  };
+  async function handleAddHighlight(e: React.FormEvent) {
+    e.preventDefault();
+    setStatusMessage(null);
+    setErrorMessage(null);
 
-  const berekenScore = (
-    interesse: number,
-    zelfbeoordeling: number,
-    ervaring: number,
-    actualiteit: number
-  ) => {
-    return berekenScoreGetal(interesse, zelfbeoordeling, ervaring, actualiteit).toFixed(1);
-  };
+    const description = newHighlightDescription.trim();
+    const submissionUrl = newHighlightSubmissionUrl.trim();
 
-  // Cross-learning-path mastery level for programming principles (1 - 5)
-  const berekenPrincipesNiveau = () => {
-    if (talen.length === 0) return "0.0";
+    if (!description) {
+      setErrorMessage("Vul een omschrijving in voor de highlight.");
+      return;
+    }
 
-    const gemiddeldeTalen =
-      talen.reduce(
-        (som, taal) =>
-          som +
-          berekenScoreGetal(
-            taal.interesse,
-            taal.zelfbeoordeling,
-            taal.voltooideOpdrachten,
-            taal.actualiteit
-          ),
-        0
-      ) / talen.length;
+    setIsAddingHighlight(true);
+    try {
+      const res = await fetch("/api/highlight", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          description,
+          submissionUrl: submissionUrl || undefined,
+        }),
+      });
 
-    const zichtbareRoutes = leerroutes.filter((r) => r.zichtbaar).length;
-    const routeBonus = Math.min(0.8, zichtbareRoutes * 0.4);
-    const totaal = Math.min(5, gemiddeldeTalen * 0.85 + routeBonus);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || "Kon highlight niet toevoegen.");
+      }
 
-    return totaal.toFixed(1);
-  };
+      const created: HighlightItem = {
+        id: String(data?.uuid ?? data?.id ?? Date.now()),
+        description: String(
+          data?.description ?? data?.omschrijving ?? description
+        ),
+        submissionUrl:
+          typeof data?.submissionUrl === "string"
+            ? data.submissionUrl
+            : submissionUrl || undefined,
+        createdAt:
+          typeof data?.createdAt === "string" ? data.createdAt : undefined,
+      };
 
-  const talenMetScore = talen.map((taal) => ({
-    ...taal,
-    score: berekenScore(
-      taal.interesse,
-      taal.zelfbeoordeling,
-      taal.voltooideOpdrachten,
-      taal.actualiteit
-    ),
-  }));
+      setHighlights((prev) => [created, ...prev]);
+      setNewHighlightDescription("");
+      setNewHighlightSubmissionUrl("");
+      setStatusMessage("Highlight opgeslagen in de database.");
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "Highlight toevoegen mislukt."
+      );
+    } finally {
+      setIsAddingHighlight(false);
+    }
+  }
+
+  const visibleHighlights =
+    selectedHighlightId === "all"
+      ? highlights
+      : highlights.filter((h) => h.id === selectedHighlightId);
+
+  const displayPaths = parseStringList(learningPathsInput);
 
   return (
-    <div className="min-h-screen bg-[#06090e] px-4 py-8 sm:px-8 text-slate-100">
-      {/* Apply custom CSS */}
-      {customCss && <style>{customCss}</style>}
+    <main className="portfolio-root min-h-screen bg-[#070b10] text-slate-100">
+      {form.custom_css.trim() && <style>{form.custom_css}</style>}
 
-      <div className="mx-auto max-w-6xl space-y-8">
-        {/* Hero Sectie in stijl van wireframe */}
-        <header className="grid gap-6 rounded-2xl border border-slate-800 bg-[#0b1018] p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
-          <div className="space-y-4 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
-              <span>{berekenPrincipesNiveau()} / 5</span>
-              <span className="text-slate-500">•</span>
-              <span>STUDENT PORTFOLIO</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-              {naam || "Jouw Naam"}
-              <span className="ml-1 inline-block h-8 w-2.5 align-middle bg-emerald-400" />
-            </h1>
-
-            <p className="text-base font-medium text-emerald-400">
-              {titel || "Software Developer Student"}
-            </p>
-
-            <p className="max-w-2xl text-sm leading-relaxed text-slate-400">
-              {bio || "Stel hier je portfolio samen op basis van wat je hebt geleerd en gemaakt."}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={slaPortfolioOp}
-                disabled={isOpslaanBezig}
-                className="rounded-lg bg-emerald-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 disabled:opacity-50"
-              >
-                {isOpslaanBezig ? "Opslaan..." : "Portfolio opslaan"}
-              </button>
-
-              {melding && (
-                <span className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-300">
-                  {melding}
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Code-venster rechts uit wireframe */}
-          <div className="rounded-xl border border-slate-800 bg-[#070b11] p-4 font-mono text-xs lg:col-span-5">
-            <div className="mb-3 flex items-center gap-1.5 border-b border-slate-800 pb-2.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-              <span className="ml-2 text-[11px] text-slate-500">portfolio.config.ts</span>
-            </div>
-            <pre className="overflow-x-auto leading-relaxed text-slate-300">
-              <code>
-                <span className="text-emerald-400">const</span> portfolio = {"{\n"}
-                {"  "}student: <span className="text-amber-300">&quot;{naam || "Jouw Naam"}&quot;</span>,{"\n"}
-                {"  "}role: <span className="text-amber-300">&quot;{titel || "Developer"}&quot;</span>,{"\n"}
-                {"  "}routes: <span className="text-sky-400">{leerroutes.filter((r) => r.zichtbaar).length}</span>,{"\n"}
-                {"  "}mastery: <span className="text-emerald-400">&quot;{berekenPrincipesNiveau()} / 5&quot;</span>,{"\n"}
-                {"}"};
-              </code>
-            </pre>
-          </div>
-        </header>
-
-        {/* Live portfolio overzicht in wireframe-stijl */}
-        <PortfolioOverzicht
-          naam={naam}
-          titel={titel}
-          bio={bio}
-          leerroutes={leerroutes}
-          talen={talenMetScore}
-          principesNiveau={berekenPrincipesNiveau()}
-          highlightTitel={highlightTitel}
-          highlightOmschrijving={highlightOmschrijving}
-          inzendingLink={inzendingLink}
-          repoLink={repoLink}
-          previewLink={previewLink}
-          videoLink={videoLink}
-          videoBestandNaam={videoBestandNaam}
-        />
-
-        {/* Bewerken: 1. Over mij */}
-        <section className="rounded-2xl border border-slate-800 bg-[#0b1018] p-6 space-y-4">
-          <h2 className="text-xl font-semibold text-white">1. Over mij (bewerken)</h2>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-sm font-medium text-slate-300">Naam</label>
-              <input
-                type="text"
-                value={naam}
-                onChange={(e) => setNaam(e.target.value)}
-                placeholder="Bijv. Jafer Asad"
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b11] p-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-300">Titel</label>
-              <input
-                type="text"
-                value={titel}
-                onChange={(e) => setTitel(e.target.value)}
-                placeholder="Bijv. Software Developer Student"
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b11] p-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-300">Biografie</label>
-            <textarea
-              rows={3}
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              placeholder="Vertel kort iets over jezelf..."
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b11] p-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-300">Eigen CSS (optioneel)</label>
-            <textarea
-              rows={3}
-              value={customCss}
-              onChange={(e) => setCustomCss(e.target.value)}
-              placeholder="Bijv. .portfolio-preview { border-color: #22c55e; }"
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b11] p-2.5 font-mono text-sm text-emerald-300 focus:border-emerald-400 focus:outline-none"
-            />
-          </div>
-        </section>
-
-        {/* Bewerken: 2. Learning paths */}
-        <div className="rounded-2xl border border-slate-800 bg-[#0b1018] p-6">
-          <LeerroutesSectie
-            leerroutes={leerroutes}
-            onToggle={(index) => {
-              const kopie = [...leerroutes];
-              kopie[index].zichtbaar = !kopie[index].zichtbaar;
-              setLeerroutes(kopie);
-            }}
-          />
-        </div>
-
-        {/* Bewerken: 3. Programming languages and frameworks */}
-        <section className="rounded-2xl border border-slate-800 bg-[#0b1018] p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-semibold text-white">
-              3. Talen & Frameworks (schaal 1-5)
-            </h2>
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-sm font-semibold text-emerald-400">
-              Programmeerprincipes: {berekenPrincipesNiveau()} / 5
-            </span>
-          </div>
-
-          {talen.length === 0 && (
-            <p className="text-sm text-slate-400">
-              Geen talen of frameworks gevonden in de database.
+      <div className="mx-auto max-w-5xl space-y-10 px-6 py-10">
+        {/* Profiel / Header */}
+        <header className="rounded-2xl border border-slate-800 bg-[#0d131c] p-6">
+          <span className="inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+            SkillStack Portfolio
+          </span>
+          <h1 className="mt-3 text-3xl font-bold text-white sm:text-4xl">
+            {form.name || (isLoading ? "Laden..." : "Nog geen naam ingesteld")}
+          </h1>
+          <p className="mt-1 text-sm font-medium text-emerald-400">
+            {form.title || ""}
+          </p>
+          {form.bio && (
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              {form.bio}
             </p>
           )}
 
-          {talen.map((taal, index) => (
-            <div
-              key={taal.slug}
-              className="rounded-xl border border-slate-800 bg-[#070b11] p-4 space-y-3"
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-white">{taal.name}</span>
-                <span className="rounded-full bg-slate-800 px-3 py-1 text-sm font-medium text-emerald-300">
-                  Score:{" "}
-                  {berekenScore(
-                    taal.interesse,
-                    taal.zelfbeoordeling,
-                    taal.voltooideOpdrachten,
-                    taal.actualiteit
-                  )}{" "}
-                  / 5
-                </span>
-              </div>
+          <div className="mt-4 flex flex-wrap gap-3 text-xs">
+            {form.repoUrl && (
+              <a
+                href={form.repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-slate-200"
+              >
+                Repository
+              </a>
+            )}
+            {form.previewUrl && (
+              <a
+                href={form.previewUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-slate-200"
+              >
+                Preview
+              </a>
+            )}
+            {form.submissionUrl && (
+              <a
+                href={form.submissionUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-emerald-300"
+              >
+                Inzending
+              </a>
+            )}
+            {(form.videoUrl || form.videoFileName) && (
+              <a
+                href={form.videoUrl || form.videoFileName}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-slate-200"
+              >
+                Video
+              </a>
+            )}
+          </div>
+        </header>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-sm text-slate-300">
-                    Interesse (1-5): {taal.interesse}
-                  </label>
-                  <input
-                    type="range"
-                    min={1}
-                    max={5}
-                    value={taal.interesse}
-                    onChange={(e) => {
-                      const kopie = [...talen];
-                      kopie[index].interesse = Number(e.target.value);
-                      setTalen(kopie);
-                    }}
-                    className="mt-1 w-full accent-emerald-400"
-                  />
-                </div>
+        {statusMessage && (
+          <p className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+            {statusMessage}
+          </p>
+        )}
+        {errorMessage && (
+          <p className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+            {errorMessage}
+          </p>
+        )}
 
-                <div>
-                  <label className="block text-sm text-slate-300">
-                    Zelfbeoordeling (1-5): {taal.zelfbeoordeling}
-                  </label>
-                  <input
-                    type="range"
-                    min={1}
-                    max={5}
-                    value={taal.zelfbeoordeling}
-                    onChange={(e) => {
-                      const kopie = [...talen];
-                      kopie[index].zelfbeoordeling = Number(e.target.value);
-                      setTalen(kopie);
-                    }}
-                    className="mt-1 w-full accent-emerald-400"
-                  />
+        {/* Leerroutes uit DB */}
+        <section className="space-y-3 rounded-2xl border border-slate-800 bg-[#0d131c] p-6">
+          <h2 className="text-xl font-bold text-white">Leerroutes</h2>
+          {displayPaths.length > 0 ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {displayPaths.map((p, idx) => (
+                <div
+                  key={`${p}-${idx}`}
+                  className="rounded-xl border border-slate-800 bg-[#070b10] p-4 text-sm font-medium text-white"
+                >
+                  {p}
                 </div>
-              </div>
+              ))}
             </div>
-          ))}
+          ) : (
+            <p className="text-sm text-slate-400">
+              Geen leerroutes in de database gevonden.
+            </p>
+          )}
         </section>
 
-        {/* Bewerken: 4. Highlights and links */}
-        <section className="rounded-2xl border border-slate-800 bg-[#0b1018] p-6 space-y-4">
-          <h2 className="text-xl font-semibold text-white">4. Highlights & Projectlinks</h2>
+        {/* Programmeertalen / frameworks met sliders (1-5) + mening */}
+        <section className="space-y-4 rounded-2xl border border-slate-800 bg-[#0d131c] p-6">
+          <h2 className="text-xl font-bold text-white">
+            Programmeertalen & frameworks (1–5 sliders + eigen mening)
+          </h2>
 
-          <div>
-            <label className="block text-sm font-medium text-slate-300">Uitgelichte opdracht</label>
-            <input
-              type="text"
-              value={highlightTitel}
-              onChange={(e) => setHighlightTitel(e.target.value)}
-              placeholder="Naam van de opdracht"
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b11] p-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
-            />
+          {form.techMetrics.length > 0 ? (
+            <div className="space-y-3">
+              {form.techMetrics.map((m) => {
+                const score = computeTechScore(m);
+                return (
+                  <div
+                    key={m.slug}
+                    className="space-y-3 rounded-xl border border-slate-800 bg-[#070b10] p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-semibold text-white">{m.name}</p>
+                        <p className="text-xs text-slate-400">
+                          Voltooid: {m.completedCount}/{m.assignmentCount} ·
+                          Actualiteit: {m.recency}/5
+                        </p>
+                      </div>
+                      <span className="rounded-lg bg-emerald-500/15 px-3 py-1 text-sm font-bold text-emerald-300">
+                        Score: {score} / 100
+                      </span>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <label className="space-y-1 text-xs">
+                        <div className="flex justify-between text-slate-300">
+                          <span>Interesse</span>
+                          <span className="font-semibold text-emerald-400">
+                            {m.interest} / 5
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={1}
+                          max={5}
+                          step={1}
+                          value={m.interest}
+                          onChange={(e) =>
+                            updateTechField(
+                              m.slug,
+                              "interest",
+                              Number(e.target.value)
+                            )
+                          }
+                          className="w-full accent-emerald-400"
+                        />
+                      </label>
+
+                      <label className="space-y-1 text-xs">
+                        <div className="flex justify-between text-slate-300">
+                          <span>Hoe goed ben je hierin (zelfbeoordeling)</span>
+                          <span className="font-semibold text-emerald-400">
+                            {m.selfRating} / 5
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={1}
+                          max={5}
+                          step={1}
+                          value={m.selfRating}
+                          onChange={(e) =>
+                            updateTechField(
+                              m.slug,
+                              "selfRating",
+                              Number(e.target.value)
+                            )
+                          }
+                          className="w-full accent-emerald-400"
+                        />
+                      </label>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs text-slate-400">
+                        Jouw mening / hoe vind je het werken met {m.name}?
+                      </label>
+                      <input
+                        type="text"
+                        value={m.opinion}
+                        onChange={(e) =>
+                          updateTechField(m.slug, "opinion", e.target.value)
+                        }
+                        placeholder={`Jouw mening over ${m.name}...`}
+                        className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-white placeholder-slate-500"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-sm text-slate-400">
+              Geen talen beschikbaar.
+            </p>
+          )}
+        </section>
+
+        {/* Echte inzendingen uit DB */}
+        <section className="space-y-3 rounded-2xl border border-slate-800 bg-[#0d131c] p-6">
+          <h2 className="text-xl font-bold text-white">
+            Inzendingen uit database ({form.submissions.length})
+          </h2>
+          {form.submissions.length > 0 ? (
+            <ul className="space-y-2">
+              {form.submissions.map((sub) => (
+                <li
+                  key={sub.uuid}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#070b10] px-4 py-3 text-sm"
+                >
+                  <div>
+                    <p className="font-medium text-white">
+                      {sub.assignmentTitle || sub.assignmentSlug}
+                    </p>
+                    <p className="text-xs text-slate-400">
+                      Type: {sub.assignmentType || "—"} · Tech:{" "}
+                      {sub.techName || "—"} · Status:{" "}
+                      {sub.completedAt ? "Voltooid" : "Bezig"}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs">
+                    {typeof sub.score === "number" && (
+                      <span className="text-emerald-400">
+                        Score: {sub.score}
+                      </span>
+                    )}
+                    {(sub.previewUrl || sub.repoUrl) && (
+                      <a
+                        href={sub.previewUrl || sub.repoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-emerald-300 underline"
+                      >
+                        Bekijk →
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-slate-400">
+              Geen `submission`-records in de database gevonden.
+            </p>
+          )}
+        </section>
+
+        {/* Portfolio opslaan -> POST /api/portfolio */}
+        <form
+          onSubmit={handleSavePortfolio}
+          className="space-y-5 rounded-2xl border border-slate-800 bg-[#0d131c] p-6"
+        >
+          <h2 className="text-xl font-bold text-white">Portfolio opslaan</h2>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-slate-300">
+                Naam
+              </label>
+              <input
+                type="text"
+                value={form.name}
+                onChange={(e) => updateField("name", e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b10] px-3 py-2 text-sm text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-300">
+                Titel
+              </label>
+              <input
+                type="text"
+                value={form.title}
+                onChange={(e) => updateField("title", e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b10] px-3 py-2 text-sm text-white"
+              />
+            </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300">
-              Persoonlijke omschrijving
+            <label className="block text-xs font-medium text-slate-300">
+              Biografie
             </label>
             <textarea
-              rows={2}
-              value={highlightOmschrijving}
-              onChange={(e) => setHighlightOmschrijving(e.target.value)}
-              placeholder="Waarom ben je trots op deze opdracht?"
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b11] p-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
+              rows={3}
+              value={form.bio}
+              onChange={(e) => updateField("bio", e.target.value)}
+              className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b10] px-3 py-2 text-sm text-white"
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-slate-300">Link naar inzending</label>
-              <input
-                type="url"
-                value={inzendingLink}
-                onChange={(e) => setInzendingLink(e.target.value)}
-                placeholder="https://..."
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b11] p-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-300">
-                GitHub / Repository link
+              <label className="block text-xs font-medium text-slate-300">
+                Leerroutes (komma-gescheiden)
               </label>
               <input
-                type="url"
-                value={repoLink}
-                onChange={(e) => setRepoLink(e.target.value)}
-                placeholder="https://github.com/..."
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b11] p-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                type="text"
+                value={learningPathsInput}
+                onChange={(e) => setLearningPathsInput(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b10] px-3 py-2 text-sm text-white"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-300">Live preview link</label>
+              <label className="block text-xs font-medium text-slate-300">
+                Talen (komma-gescheiden)
+              </label>
               <input
-                type="url"
-                value={previewLink}
-                onChange={(e) => setPreviewLink(e.target.value)}
-                placeholder="https://..."
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b11] p-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                type="text"
+                value={languagesInput}
+                onChange={(e) => setLanguagesInput(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b10] px-3 py-2 text-sm text-white"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-slate-300">
+                Repository URL
+              </label>
+              <input
+                type="text"
+                value={form.repoUrl}
+                onChange={(e) => updateField("repoUrl", e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b10] px-3 py-2 text-sm text-white"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-300">Video / YouTube link</label>
+              <label className="block text-xs font-medium text-slate-300">
+                Preview URL
+              </label>
               <input
-                type="url"
-                value={videoLink}
-                onChange={(e) => setVideoLink(e.target.value)}
-                placeholder="https://youtube.com/..."
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b11] p-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                type="text"
+                value={form.previewUrl}
+                onChange={(e) => updateField("previewUrl", e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b10] px-3 py-2 text-sm text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-300">
+                Video / YouTube URL
+              </label>
+              <input
+                type="text"
+                value={form.videoUrl}
+                onChange={(e) => updateField("videoUrl", e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b10] px-3 py-2 text-sm text-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-300">
+                Video bestand uploaden
+              </label>
+              <input
+                type="file"
+                accept="video/*"
+                onChange={(e) => setVideoFile(e.target.files?.[0] ?? null)}
+                className="mt-1 block w-full rounded-lg border border-slate-700 bg-[#070b10] px-3 py-2 text-xs text-slate-300"
+              />
+              {form.videoFileName && (
+                <p className="mt-1 text-xs text-emerald-400">
+                  Huidig bestand: {form.videoFileName}
+                </p>
+              )}
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium text-slate-300">
+                Inzending URL
+              </label>
+              <input
+                type="text"
+                value={form.submissionUrl}
+                onChange={(e) => updateField("submissionUrl", e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b10] px-3 py-2 text-sm text-white"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300">
-              Video bestand uploaden
+            <label className="block text-xs font-medium text-slate-300">
+              Uitgelichte omschrijving
             </label>
-            <input
-              type="file"
-              accept="video/*"
-              onChange={(e) => {
-                const file = e.target.files?.[0] ?? null;
-                setVideoFile(file);
-                if (file) {
-                  setVideoBestandNaam(file.name);
-                }
-              }}
-              className="mt-1 block w-full text-sm text-slate-300 file:mr-4 file:rounded-lg file:border-0 file:bg-emerald-400 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-slate-950 hover:file:bg-emerald-300"
+            <textarea
+              rows={2}
+              value={form.highlight_description}
+              onChange={(e) =>
+                updateField("highlight_description", e.target.value)
+              }
+              className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b10] px-3 py-2 text-sm text-white"
             />
           </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-300">
+              Eigen CSS (`custom_css`)
+            </label>
+            <textarea
+              rows={3}
+              value={form.custom_css}
+              onChange={(e) => updateField("custom_css", e.target.value)}
+              className="mt-1 w-full rounded-lg border border-slate-700 bg-[#070b10] px-3 py-2 font-mono text-xs text-white"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSavingPortfolio}
+            className="rounded-lg bg-emerald-400 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-300 disabled:opacity-50"
+          >
+            {isSavingPortfolio ? "Opslaan..." : "Save portfolio"}
+          </button>
+        </form>
+
+        {/* Highlights -> GET/POST /api/highlight */}
+        <section className="space-y-4 rounded-2xl border border-slate-800 bg-[#0d131c] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-bold text-white">Highlights</h2>
+
+            <select
+              aria-label="Filter highlight"
+              value={selectedHighlightId}
+              onChange={(e) => setSelectedHighlightId(e.target.value)}
+              className="rounded-lg border border-slate-700 bg-[#070b10] px-3 py-1.5 text-sm text-slate-200"
+            >
+              <option value="all">Alle highlights</option>
+              {highlights.map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.description || "Highlight"}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <form
+            onSubmit={handleAddHighlight}
+            className="grid gap-3 sm:grid-cols-12"
+          >
+            <input
+              type="text"
+              value={newHighlightDescription}
+              onChange={(e) => setNewHighlightDescription(e.target.value)}
+              placeholder="Nieuwe highlight omschrijving..."
+              className="rounded-lg border border-slate-700 bg-[#070b10] px-3 py-2 text-sm text-white placeholder-slate-500 sm:col-span-6"
+            />
+            <input
+              type="text"
+              value={newHighlightSubmissionUrl}
+              onChange={(e) => setNewHighlightSubmissionUrl(e.target.value)}
+              placeholder="Link naar inzending (optioneel)..."
+              className="rounded-lg border border-slate-700 bg-[#070b10] px-3 py-2 text-sm text-white placeholder-slate-500 sm:col-span-4"
+            />
+            <button
+              type="submit"
+              disabled={isAddingHighlight}
+              className="rounded-lg bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-300 disabled:opacity-50 sm:col-span-2"
+            >
+              {isAddingHighlight ? "Toevoegen..." : "+ Add"}
+            </button>
+          </form>
+
+          <ul className="space-y-2 pt-2">
+            {visibleHighlights.map((h) => (
+              <li
+                key={h.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#070b10] px-4 py-3 text-sm text-slate-200"
+              >
+                <span>{h.description || "Highlight"}</span>
+                {h.submissionUrl && (
+                  <a
+                    href={h.submissionUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs font-medium text-emerald-400 underline"
+                  >
+                    Inzending →
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
-    </div>
+    </main>
   );
 }

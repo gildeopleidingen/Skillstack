@@ -12,6 +12,11 @@ export type PortfolioTaalItem = {
   score: string;
 };
 
+export type HighlightItem = {
+  id: string;
+  omschrijving: string;
+};
+
 type PortfolioOverzichtProps = {
   naam: string;
   titel: string;
@@ -19,9 +24,10 @@ type PortfolioOverzichtProps = {
   leerroutes: LeerrouteItem[];
   talen: PortfolioTaalItem[];
   principesNiveau: string;
-  highlightTitel: string;
   highlightOmschrijving: string;
-  inzendingLink: string;
+  highlights?: HighlightItem[];
+  geselecteerdeHighlightId?: string;
+  onFilterHighlightChange?: (id: string) => void;
   repoLink: string;
   previewLink: string;
   videoLink: string;
@@ -48,9 +54,10 @@ export function PortfolioOverzicht({
   leerroutes,
   talen,
   principesNiveau,
-  highlightTitel,
   highlightOmschrijving,
-  inzendingLink,
+  highlights = [],
+  geselecteerdeHighlightId = "alles",
+  onFilterHighlightChange,
   repoLink,
   previewLink,
   videoLink,
@@ -58,7 +65,6 @@ export function PortfolioOverzicht({
 }: PortfolioOverzichtProps) {
   const isUploadedVideo = videoBestandNaam.startsWith("/uploads/");
 
-  const safeInzending = veiligeUrl(inzendingLink);
   const safeRepo = veiligeUrl(repoLink);
   const safePreview = veiligeUrl(previewLink);
   const safeVideo = veiligeUrl(videoLink);
@@ -71,17 +77,43 @@ export function PortfolioOverzicht({
   const gemiddeldeActualiteit =
     talen.length > 0
       ? (
-          talen.reduce((som, t) => som + Math.max(0, Math.min(5, Number(t.actualiteit || 0))), 0) /
-          talen.length
+          talen.reduce(
+            (som, t) => som + Math.max(0, Math.min(5, Number(t.actualiteit || 0))),
+            0
+          ) / talen.length
         ).toFixed(1)
       : "0.0";
 
   const principesGetal = Math.max(0, Math.min(5, Number(principesNiveau) || 0));
   const principesPercentage = Math.round((principesGetal / 5) * 100);
 
+  const highlightLijst: HighlightItem[] =
+    highlights.length > 0
+      ? highlights
+      : highlightOmschrijving
+      ? [
+          {
+            id: "huidig",
+            omschrijving: highlightOmschrijving,
+          },
+        ]
+      : [];
+
+  const gefilterdeHighlights =
+    !geselecteerdeHighlightId || geselecteerdeHighlightId === "alles"
+      ? highlightLijst
+      : highlightLijst.filter((item) => item.id === geselecteerdeHighlightId);
+
   return (
     <section className="portfolio-preview space-y-12 rounded-2xl border border-emerald-500/20 bg-[#070b10] p-6 sm:p-8 text-slate-100 shadow-2xl">
-      {/* KPI / Overzichtsbalk (4 kaarten uit wireframe) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+        <div>
+          <h2 className="text-xl font-bold text-white">{naam || "Portfolio"}</h2>
+          {titel && <p className="text-sm text-slate-400">{titel}</p>}
+        </div>
+      </div>
+
+      {/* KPI / Overzichtsbalk */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="rounded-xl border border-slate-800 bg-[#0d131c] p-5">
           <div className="text-3xl font-bold text-emerald-400">
@@ -178,7 +210,7 @@ export function PortfolioOverzicht({
         )}
       </div>
 
-      {/* Waar ik sterk in ben (Tabel met interesse, zelfbeoordeling, ervaring, actualiteit & score) */}
+      {/* Waar ik sterk in ben */}
       <div className="space-y-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-400/80">
@@ -213,8 +245,14 @@ export function PortfolioOverzicht({
                 talen.map((taal) => {
                   const interesseDots = Math.max(1, Math.min(5, Math.round(taal.interesse)));
                   const zelfDots = Math.max(1, Math.min(5, Math.round(taal.zelfbeoordeling)));
-                  const ervaringPct = Math.min(100, Math.max(0, (taal.voltooideOpdrachten / 10) * 100));
-                  const actualiteitPct = Math.min(100, Math.max(0, (taal.actualiteit / 5) * 100));
+                  const ervaringPct = Math.min(
+                    100,
+                    Math.max(0, (taal.voltooideOpdrachten / 10) * 100)
+                  );
+                  const actualiteitPct = Math.min(
+                    100,
+                    Math.max(0, (taal.actualiteit / 5) * 100)
+                  );
 
                   return (
                     <tr key={taal.slug} className="hover:bg-slate-900/60">
@@ -234,7 +272,10 @@ export function PortfolioOverzicht({
                       </td>
 
                       <td className="px-4 py-4">
-                        <div className="flex items-center gap-1" title={`${taal.zelfbeoordeling}/5`}>
+                        <div
+                          className="flex items-center gap-1"
+                          title={`${taal.zelfbeoordeling}/5`}
+                        >
                           {[1, 2, 3, 4, 5].map((n) => (
                             <span
                               key={n}
@@ -254,7 +295,9 @@ export function PortfolioOverzicht({
                               style={{ width: `${ervaringPct}%` }}
                             />
                           </div>
-                          <span className="text-xs text-slate-300">{taal.voltooideOpdrachten}</span>
+                          <span className="text-xs text-slate-300">
+                            {taal.voltooideOpdrachten}
+                          </span>
                         </div>
                       </td>
 
@@ -284,13 +327,15 @@ export function PortfolioOverzicht({
         </div>
       </div>
 
-      {/* Beheersing over alle routes heen (Balken links + ringscore rechts) */}
+      {/* Beheersing over alle routes heen */}
       <div className="space-y-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-400/80">
             PROGRAMMEERPRINCIPES
           </p>
-          <h3 className="mt-1 text-2xl font-bold text-white">Beheersing over alle routes heen</h3>
+          <h3 className="mt-1 text-2xl font-bold text-white">
+            Beheersing over alle routes heen
+          </h3>
           <p className="text-sm text-slate-400">
             Leerroute-overstijgende beheersing en gemiddelde actualiteit ({gemiddeldeActualiteit}/5).
           </p>
@@ -341,120 +386,100 @@ export function PortfolioOverzicht({
         </div>
       </div>
 
-      {/* Opdrachten waar ik trots op ben & Links / Media */}
+      {/* Highlights & Links / Media */}
       <div className="space-y-4">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-400/80">
-            HIGHLIGHTS & PROJECTEN
-          </p>
-          <h3 className="mt-1 text-2xl font-bold text-white">Opdrachten waar ik trots op ben</h3>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-400/80">
+              HIGHLIGHTS & LINKS
+            </p>
+            <h3 className="mt-1 text-2xl font-bold text-white">Highlights en media</h3>
+          </div>
+
+          {onFilterHighlightChange && highlightLijst.length > 0 && (
+            <select
+              value={geselecteerdeHighlightId}
+              onChange={(e) => onFilterHighlightChange(e.target.value)}
+              className="rounded-lg border border-slate-700 bg-[#0d131c] px-3 py-1.5 text-xs text-slate-200"
+            >
+              <option value="alles">Alles</option>
+              {highlightLijst.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.omschrijving || "Highlight"}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-slate-800 bg-[#0d131c] p-5 space-y-3">
-            <span className="inline-block rounded bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">
-              UITGELICHTE OPDRACHT
-            </span>
-            <h4 className="text-lg font-bold text-white">
-              {highlightTitel || "Uitgelichte opdracht"}
-            </h4>
-            <div className="rounded-lg border-l-2 border-emerald-400 bg-slate-900/80 p-3.5 text-sm text-slate-300">
-              {highlightOmschrijving || "Nog geen persoonlijke omschrijving ingevuld."}
-            </div>
+          <div className="space-y-3 rounded-xl border border-slate-800 bg-[#0d131c] p-5">
+            <h4 className="text-sm font-semibold text-white">Highlights</h4>
+            {gefilterdeHighlights.length === 0 ? (
+              <p className="text-xs text-slate-400">Geen highlights beschikbaar.</p>
+            ) : (
+              <ul className="space-y-2 text-xs text-slate-300">
+                {gefilterdeHighlights.map((item) => (
+                  <li key={item.id} className="rounded border border-slate-800 p-3">
+                    {item.omschrijving}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-[#0d131c] p-5 space-y-3">
-            <span className="inline-block rounded bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400">
-              LINKS & MEDIA
-            </span>
-            <h4 className="text-lg font-bold text-white">Zie het zelf werken</h4>
-
-            <div className="space-y-2 text-sm">
-              {safeInzending && (
-                <p>
-                  <span className="text-slate-400">Inzending: </span>
-                  <a
-                    href={safeInzending}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-emerald-400 underline hover:text-emerald-300"
-                  >
-                    {inzendingLink}
-                  </a>
-                </p>
-              )}
-
-              {safeRepo && (
-                <p>
-                  <span className="text-slate-400">Repository: </span>
-                  <a
-                    href={safeRepo}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-emerald-400 underline hover:text-emerald-300"
-                  >
-                    {repoLink}
-                  </a>
-                </p>
-              )}
-
-              {safePreview && (
-                <p>
-                  <span className="text-slate-400">Live preview: </span>
-                  <a
-                    href={safePreview}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-emerald-400 underline hover:text-emerald-300"
-                  >
-                    {previewLink}
-                  </a>
-                </p>
-              )}
-
-              {safeVideo && (
-                <p>
-                  <span className="text-slate-400">Video link: </span>
-                  <a
-                    href={safeVideo}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-emerald-400 underline hover:text-emerald-300"
-                  >
-                    {videoLink}
-                  </a>
-                </p>
-              )}
-
-              {videoBestandNaam && (
-                <p className="text-xs text-slate-400">
-                  Geüploade video: <span className="text-slate-200">{videoBestandNaam}</span>
-                </p>
-              )}
-
-              {isUploadedVideo && (
-                <video
-                  src={videoBestandNaam}
-                  controls
-                  className="mt-2 max-h-64 w-full rounded-lg border border-slate-800 bg-black"
-                />
-              )}
-
-              {!safeInzending && !safeRepo && !safePreview && !safeVideo && !videoBestandNaam && (
-                <p className="text-slate-400">Nog geen links of video toegevoegd.</p>
-              )}
-            </div>
+          <div className="space-y-2 rounded-xl border border-slate-800 bg-[#0d131c] p-5 text-xs text-slate-300">
+            <h4 className="text-sm font-semibold text-white">Links & Media</h4>
+            {safeRepo && (
+              <div>
+                Repository:{" "}
+                <a
+                  href={safeRepo}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-emerald-400 underline"
+                >
+                  {safeRepo}
+                </a>
+              </div>
+            )}
+            {safePreview && (
+              <div>
+                Preview:{" "}
+                <a
+                  href={safePreview}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-emerald-400 underline"
+                >
+                  {safePreview}
+                </a>
+              </div>
+            )}
+            {safeVideo && (
+              <div>
+                Video:{" "}
+                <a
+                  href={safeVideo}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-emerald-400 underline"
+                >
+                  {safeVideo}
+                </a>
+              </div>
+            )}
+            {videoBestandNaam && (
+              <div>
+                Bestand: <span className="text-slate-200">{videoBestandNaam}</span>
+                {isUploadedVideo ? " (geüpload)" : ""}
+              </div>
+            )}
+            {!safeRepo && !safePreview && !safeVideo && !videoBestandNaam && (
+              <p className="text-slate-400">Geen links of media ingesteld.</p>
+            )}
           </div>
         </div>
-      </div>
-
-      {/* Profielkop onderin / samenvatting */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/90 pt-4 text-xs text-slate-400">
-        <span>
-          <strong className="text-slate-200">{naam || "Jouw Naam"}</strong> —{" "}
-          {titel || "Jouw Titel"}
-        </span>
-        <span>SkillStack Portfolio</span>
       </div>
     </section>
   );
