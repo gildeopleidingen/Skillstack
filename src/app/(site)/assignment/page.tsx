@@ -3,14 +3,13 @@ export default async function assignment() {
 
         // TODO get slug
 
-        const response = await fetch(`${process.env.API_URL}/assignment/hello-world-cpp`, {
+        const response = await fetch(`${process.env.API_URL}/assignment/`, {
                 cache: "no-store", // fetch fresh data on each request
         });
 
         console.log('app/(site)/assignment/page.tsx -- response: ', response);
 
         if (!response.ok) {
-                // TODO return json
                 throw new Error("Failed to fetch assignment");
         }
 
