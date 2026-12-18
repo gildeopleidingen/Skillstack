@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111c2b">
+  <title>CodeFolio — C++ Roadmap</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar" aria-label="Main sidebar">
+    <div class="brand" aria-label="CodeFolio">
+      <span class="brand-icon" aria-hidden="true">💻</span>
+      <span>CodeFolio</span>
+    </div>
+
+    <nav class="primary-nav" aria-label="Academy navigation">
+      <button class="nav-item inert-nav" type="button" disabled aria-disabled="true">🏠 <span>Start</span></button>
+      <button class="nav-item inert-nav" type="button" disabled aria-disabled="true">📁 <span>Your portfolio</span></button>
+
+      <p class="section-title">ACADEMY</p>
+
+      <button class="course-toggle" id="cppToggle" type="button" aria-expanded="true" aria-controls="cppLinks" disabled aria-disabled="true">
+        <span class="chevron">▼</span><span>💻</span><span>C++</span>
+      </button>
+      <div class="course-links" id="cppLinks">
+        <button class="nav-item active" type="button" id="cppRoadmap" aria-current="page">🗺️ <span>Roadmap</span></button>
+        <button class="nav-item inert-nav" type="button" disabled aria-disabled="true">📘 <span>Learning</span></button>
+        <button class="nav-item inert-nav" type="button" disabled aria-disabled="true">🧪 <span>Exercises</span></button>
+        <button class="nav-item inert-nav" type="button" disabled aria-disabled="true">🏆 <span>Quests</span></button>
+      </div>
+
+      <button class="course-toggle node-course-toggle" id="nodeToggle" type="button" aria-expanded="true" aria-controls="nodeLinks" disabled aria-disabled="true">
+        <span class="chevron">▼</span><span>💻</span><span>NodeJS</span>
+      </button>
+      <div class="course-links" id="nodeLinks">
+        <button class="nav-item inert-nav" type="button" id="nodeRoadmap" disabled aria-disabled="true">🗺️ <span>Roadmap</span></button>
+        <button class="nav-item inert-nav" type="button" disabled aria-disabled="true">📘 <span>Learning</span></button>
+        <button class="nav-item inert-nav" type="button" disabled aria-disabled="true">🧪 <span>Exercises</span></button>
+        <button class="nav-item inert-nav" type="button" disabled aria-disabled="true">🏆 <span>Quests</span></button>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+      <div class="breadcrumbs">
+        <span class="breadcrumb-computer" aria-hidden="true">💻</span>
+        <strong>C++</strong><span class="crumb-arrow">›</span>
+        <span class="breadcrumb-map" aria-hidden="true">🗺️</span>
+        <strong class="crumb-current">Roadmap</strong>
+      </div>
+      <div class="user-actions">
+        <span class="user-name"><span aria-hidden="true">👤</span> markgild</span>
+        <button class="logout-button" id="logoutButton" type="button" disabled aria-disabled="true">Logout</button>
+      </div>
+    </header>
+
+    <main class="page-content" id="roadmap">
+      <section class="roadmap-stage" id="roadmapStage" aria-label="C++ racing roadmap">
+        <svg class="road-art" viewBox="0 0 1000 900" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <filter id="roadShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#334155" flood-opacity=".17"/>
+            </filter>
+            <linearGradient id="asphaltGrey" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#566477"/>
+              <stop offset=".5" stop-color="#68768a"/>
+              <stop offset="1" stop-color="#566477"/>
+            </linearGradient>
+            <linearGradient id="asphaltRed" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#f14850"/>
+              <stop offset=".5" stop-color="#ff6469"/>
+              <stop offset="1" stop-color="#f14850"/>
+            </linearGradient>
+          </defs>
+          <!-- Main route: a soft shadow, bright shoulder, asphalt, edge markings and dashed centre line. -->
+          <path class="road-shadow" d="M 466 42 C 466 95 431 104 423 146 C 413 196 411 216 408 246 C 402 285 395 317 400 350 C 403 395 405 431 414 462 C 423 502 429 528 449 564 C 465 601 490 630 516 662 C 540 699 573 731 596 754 C 615 783 604 805 596 820"/>
+          <path class="road-shoulder" d="M 466 42 C 466 95 431 104 423 146 C 413 196 411 216 408 246 C 402 285 395 317 400 350 C 403 395 405 431 414 462 C 423 502 429 528 449 564 C 465 601 490 630 516 662 C 540 699 573 731 596 754 C 615 783 604 805 596 820"/>
+          <path class="road-base" d="M 466 42 C 466 95 431 104 423 146 C 413 196 411 216 408 246 C 402 285 395 317 400 350 C 403 395 405 431 414 462 C 423 502 429 528 449 564 C 465 601 490 630 516 662 C 540 699 573 731 596 754 C 615 783 604 805 596 820"/>
+          <path class="road-edge-mark" d="M 466 42 C 466 95 431 104 423 146 C 413 196 411 216 408 246 C 402 285 395 317 400 350 C 403 395 405 431 414 462 C 423 502 429 528 449 564 C 465 601 490 630 516 662 C 540 699 573 731 596 754 C 615 783 604 805 596 820"/>
+          <path class="road-center" id="mainRoadMotionPath" d="M 466 42 C 466 95 431 104 423 146 C 413 196 411 216 408 246 C 402 285 395 317 400 350 C 403 395 405 431 414 462 C 423 502 429 528 449 564 C 465 601 490 630 516 662 C 540 699 573 731 596 754 C 615 783 604 805 596 820"/>
+
+          <!-- Alternative Knowledge Check route joins the main road before the finish. -->
+          <path class="alt-shadow" d="M 466 42 C 505 105 590 132 640 206 C 674 260 681 309 674 355 C 690 409 711 448 715 490 C 719 533 686 570 640 606 C 610 638 592 680 594 718 C 594 734 595 745 596 754"/>
+          <path class="alt-shoulder" d="M 466 42 C 505 105 590 132 640 206 C 674 260 681 309 674 355 C 690 409 711 448 715 490 C 719 533 686 570 640 606 C 610 638 592 680 594 718 C 594 734 595 745 596 754"/>
+          <path class="alt-base" d="M 466 42 C 505 105 590 132 640 206 C 674 260 681 309 674 355 C 690 409 711 448 715 490 C 719 533 686 570 640 606 C 610 638 592 680 594 718 C 594 734 595 745 596 754"/>
+          <path class="alt-center" d="M 466 42 C 505 105 590 132 640 206 C 674 260 681 309 674 355 C 690 409 711 448 715 490 C 719 533 686 570 640 606 C 610 638 592 680 594 718 C 594 734 595 745 596 754"/>
+          <ellipse class="junction-ring" cx="596" cy="754" rx="12.5" ry="18"/>
+          <ellipse class="junction-core" cx="596" cy="754" rx="5.5" ry="8"/>
+        </svg>
+
+        <button class="start-gate" id="startButton" type="button"><span aria-hidden="true">🏁</span> START</button>
+
+        <button class="topic-stop stop-basics completed" data-topic="0" type="button" aria-label="Open Basics topic">
+          <span class="stop-card"><strong>1. Basics</strong><small>4 exercises</small></span><span class="stop-node"><span>✓</span></span>
+        </button>
+        <button class="topic-stop stop-variables completed" data-topic="1" type="button" aria-label="Open Variables and Input topic">
+          <span class="stop-card"><strong>2. Variables &amp; Input</strong><small>5 exercises</small></span><span class="stop-node"><span>✓</span></span>
+        </button>
+        <button class="topic-stop stop-conditions current" data-topic="2" type="button" aria-label="Open Conditions topic">
+          <span class="stop-card"><strong>3. Conditions</strong><small>5 exercises</small></span><span class="stop-node"><span class="node-core"></span></span>
+        </button>
+        <div class="race-car" id="raceCar" role="img" aria-label="Your red racing car is at Conditions"><span class="car-window"></span><span class="car-stripe"></span></div>
+        <button class="topic-stop stop-loops locked" data-topic="3" type="button" aria-label="Open locked Loops topic">
+          <span class="stop-card"><strong>4. Loops</strong><small>6 exercises</small></span><span class="stop-node"><span class="lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7.5 10V7.4a4.5 4.5 0 0 1 9 0V10"/><rect x="4.8" y="10" width="14.4" height="10.5" rx="2.1"/><path d="M12 14v2.8"/></svg></span></span>
+        </button>
+        <button class="topic-stop stop-functions locked" data-topic="4" type="button" aria-label="Open locked Functions topic">
+          <span class="stop-card"><strong>5. Functions</strong><small>5 exercises</small></span><span class="stop-node"><span class="lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7.5 10V7.4a4.5 4.5 0 0 1 9 0V10"/><rect x="4.8" y="10" width="14.4" height="10.5" rx="2.1"/><path d="M12 14v2.8"/></svg></span></span>
+        </button>
+        <button class="topic-stop stop-arrays locked" data-topic="5" type="button" aria-label="Open locked Arrays topic">
+          <span class="stop-card"><strong>6. Arrays</strong><small>5 exercises</small></span><span class="stop-node"><span class="lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7.5 10V7.4a4.5 4.5 0 0 1 9 0V10"/><rect x="4.8" y="10" width="14.4" height="10.5" rx="2.1"/><path d="M12 14v2.8"/></svg></span></span>
+        </button>
+
+        <button class="knowledge-stop" id="knowledgeButton" type="button" aria-label="Open Knowledge Check">
+          <span class="knowledge-node" aria-hidden="true">🧠</span>
+          <span class="knowledge-card"><strong>Knowledge Check</strong><small>Prove your knowledge<br>with one big challenge.</small></span>
+        </button>
+        <button class="finish-gate" id="finishButton" type="button"><span aria-hidden="true">🏁</span> FINISH</button>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close dialog">×</button>
+      <div class="modal-icon" id="modalIcon" aria-hidden="true">🧠</div>
+      <p class="modal-eyebrow" id="modalEyebrow">TOPIC DETAILS</p>
+      <h2 id="modalTitle">Conditions</h2>
+      <p class="modal-description" id="modalDescription">Learn how to use if statements and logical operators.</p>
+      <div class="modal-progress-wrap">
+        <div class="modal-progress-label"><span>Your progress</span><strong id="modalProgressCount">0 / 5 exercises</strong></div>
+        <div class="progress-track"><span id="modalProgressBar"></span></div>
+      </div>
+      <div class="exercise-list" id="modalExerciseList"></div>
+      <div class="modal-actions"><button class="secondary-button" id="modalBack" type="button">Back to roadmap</button><button class="primary-button" id="modalAction" type="button">Start exercise <span>→</span></button></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
