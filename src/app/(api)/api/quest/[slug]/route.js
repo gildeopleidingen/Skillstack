@@ -1,7 +1,14 @@
-// quest/{slug}
+// assignment
 import 'server-only';
+
+// quest/{slug}
 // database
 import {pool} from "@/lib/pool";
+
+// database
+import { connectDB, db } from "@/lib/db";
+import { NextResponse } from "next/server";
+
 
 /**
  * We return the slug information with all paths and tracks and assigments (only name/slug)
