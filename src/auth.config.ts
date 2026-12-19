@@ -56,13 +56,13 @@ export const authConfig: NextAuthConfig = {
                                 where: {github_id:githubId},
                                 create: { 
                                         github_id: githubId,
-                                        github_username: String(profile?.login),
+                                        username: String(profile?.login),
                                         full_name: profile?.name ? String(profile?.name) : null,
                                         email: profile?.email ? String(profile?.email) : null,
                                         avatar_url: profile?.avatar_url ? String(profile?.avatar_url) : null,
                                       },
                                       update: {
-                                        github_username: String(profile?.login),
+                                        username: String(profile?.login),
                                         full_name: profile?.name ? String(profile?.name) : null,
                                         email: profile?.email ? String(profile?.email) : null,
                                         avatar_url: profile?.avatar_url ? String(profile?.avatar_url) : null,

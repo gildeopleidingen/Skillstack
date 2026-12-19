@@ -1,6 +1,6 @@
 model user {
   github_id       Int          @id
-  github_username String       @unique
+  username String       @unique
   full_name       String
   email           String       @unique
   avatar_url      String

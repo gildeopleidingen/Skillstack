@@ -5,6 +5,7 @@ const quest = [
   {
           uuid: "e1a1c5e3-1289-751b-9245-7729380c79f8",
           name: "Hello programmer quest",
+          slug: "hello-programmer",
   },
 ];
 

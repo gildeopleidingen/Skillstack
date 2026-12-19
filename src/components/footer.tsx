@@ -8,13 +8,22 @@ export default function Footer() {
 
         <p className="text-xs">
           Developed by{' '}
+                <Link
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary transition-colors hover:text-accent-foreground"
+                        href="https://www.gildedevops.it/"
+                >
+                        Gilde ICT College{' '}
+                </Link>
+                - onderdeel van {' '}
           <Link
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary transition-colors hover:text-accent-foreground"
             href="https://www.gildeopleidingen.nl/"
           >
-            Gildeopleidingen
+            Gilde Opleidingen
           </Link>
         </p>
       </div>
