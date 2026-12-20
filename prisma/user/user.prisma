@@ -7,5 +7,17 @@ model user {
   company         String?
   location        String?
   submissions     submission[]
+  techSelections UserTechSelection[]
   createdAt       DateTime     @default(now()) @db.Timestamptz(6)
+}
+
+
+model UserTechSelection {
+  user_github_id Int
+  tech_slug      String
+
+  user user @relation(fields: [user_github_id], references: [github_id], onDelete: Cascade)
+  tech tech @relation(fields: [tech_slug], references: [slug], onDelete: Cascade)
+
+  @@id([user_github_id, tech_slug])
 }
