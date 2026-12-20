@@ -1,17 +1,10 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 
-import Roadmap from "@/components/roadmap";
-import AssignmentProfile from "@/components/assignment-profile";
-import CodeEditor from "@/components/editor";
-import {LanguageSelector} from "@/components/language-selector";
-import {languages} from "@/lib/languages";
-
-
 /**
  * No place like home..
- * 
- * Overhere we need a language selector 
+ *
+ * Overhere we need a language selector
  * and the quests
  **/
 export default async function Home() {
@@ -36,11 +29,11 @@ export default async function Home() {
                 <section className="mx-auto w-full max-w-3xl bg-white p-6 dark:bg-black">
                         <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
                                 roadmap ....
-                                
-                                <ul>                
+
+                                <ul>
                                 {
                                         quests.map(q => (
-                                                <li key={q.uuid}> 
+                                                <li key={q.uuid}>
                                                         <a href={"/quest/" + q.slug}>{q.name} click me!!!!!!!!!!</a>
                                                 </li>
                                         ))
