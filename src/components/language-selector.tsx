@@ -1,79 +1,90 @@
-"use client";
+'use client';
 
-import {Language} from "@/lib/languages";
-import {useEffect} from "react";
-
-import {getCategories} from "@/app/actions"
+import { useState, useTransition } from 'react';
+import Image from 'next/image';
+import { saveLanguages } from '@/app/actions';
+import type { Language } from '@/lib/languages';
 
 type Props = {
         selected: Language[];
         items: ReadonlyArray<Language>;
+};
+
+export function LanguageSelector({ selected, items }: Props) {
+        const [checkedSlugs, setCheckedSlugs] = useState(
+                () => new Set(selected.map(lang => lang.slug))
+        );
+        const [isPending, startTransition] = useTransition();
+
+        // Handle checkbox changes
+        function handleChange(slug: string, checked: boolean) {
+                // Update the UI immediately.
+                setCheckedSlugs(current => {
+                        const next = new Set(current);
+                        if (checked) next.add(slug);
+                        else next.delete(slug);
+                        return next;
+                });
+
+                // Save the new selection on the server.
+                startTransition(async () => {
+                        try {
+                                await saveLanguages(
+                                        Array.from(
+                                                new Set([
+                                                        ...checkedSlugs,
+                                                        ...(checked
+                                                                ? [slug]
+                                                                : [])
+                                                ]).values()
+                                        )
+                                );
+                        } catch (error) {
+                                console.error(
+                                        'Could not save languages:',
+                                        error
+                                );
+                                // In production, restore the previous state or show an error.
+                        }
+                });
+        }
+
+        return (
+                <div className='flex flex-wrap gap-4'>
+                        {items.map(lang => {
+                                const isSelected = checkedSlugs.has(lang.slug);
+
+                                return (
+                                        <label
+                                                key={lang.slug}
+                                                className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-2 transition ${isSelected ? 'border-green-500 bg-green-200' : 'border-gray-300 hover:bg-green-50'} ${isPending ? 'opacity-70' : ''}`}
+                                        >
+                                                <input
+                                                        type='checkbox'
+                                                        name='languages'
+                                                        value={lang.slug}
+                                                        checked={isSelected}
+                                                        onChange={event =>
+                                                                handleChange(
+                                                                        lang.slug,
+                                                                        event
+                                                                                .currentTarget
+                                                                                .checked
+                                                                )
+                                                        }
+                                                        className='sr-only'
+                                                />
+                                                <Image
+                                                        src={`/icons/${lang.slug}.svg`}
+                                                        alt=''
+                                                        aria-hidden='true'
+                                                        height={20}
+                                                        width={20}
+                                                />
+                                                <span>{lang.name}</span>
+                                        </label>
+                                );
+                        })}
+                </div>
+        );
 }
-
-
-// How does this work? howto save in DB from use client component
-async function clickEventlistener(icon) {
-        console.info("language-selectore component clickEventlistener icon: ", icon);
-    
-        // Get language from button clicked using data
-        let key = icon.target.dataset.lang;
-        console.info("language-selectore component clickEventlistener key: ", key);
-        
-        // Test some call
-        let c = await getCategories();
-        console.log("Categories: ", c);
-
-}
-
-function initCarousel(items, icons) {
-        // setEventListeners(icons);
-}
-
-function selectIcons(items, icons, selected) {
-
-}
-
-/**
- * LanguageSelector
- * @description Idea is to have a language selector, with Icons of the languages and the ones selected are saved in DB for this user
- **/
-export function LanguageSelector({
-        selected,
-        items
-}: Props)
-{
-        useEffect(() => {
-                let icons = document.getElementsByClassName("carousel__photo");
-                initCarousel(items, icons);               
-        }, []);
-
-        const selectedIconCss = "peer-checked:bg-green-200  peer-checked:text-white px-2 py-0 rounded-full transition";
-        const unselectedIconCss = "peer-checked:bg-green-10  peer-checked:text-white px-2 py-0 rounded-full transition";
-
-	return (
-<div className="carousel">
-        <form id="language-form" className="flex flex-wrap gap-4">
-                {
-                        items.map(lang => (
-                                <label className="flex items-center gap-2 px-2 py-1 rounded-full border border-gray-300 cursor-pointer transition hover:bg-green-50" key={lang.key}>
-                                        <input type="checkbox" name="languages" value="c++" className="hidden peer" defaultChecked/>
-                                        <span className={1==1 ? unselectedIconCss : selectedIconCss}>
-                                        <img
-                                                key={lang.key}
-                                                data-lang={lang.key}
-                                                className="carousel__photo"
-                                                src={`${lang.icon}`}
-                                                alt={lang.label}    
-                                                onClick={clickEventlistener}                                            
-                                                width={20}
-                                        />
-
-                                        </span>
-                                </label>
-                        ))
-                }
-        </form>
-</div>
-	)
-}
-

@@ -21,3 +21,20 @@ export async function saveSelectedCategoryTypes(categoryId: number)
 
         return categories;
 }
+
+export async function saveLanguages(selectedSlugs: string[])
+{
+        await connectDB();
+
+        // Save the selected languages for the user in the database.
+        // This is just a placeholder implementation; you should replace it with your actual logic.
+        console.log("Saving selected languages:", selectedSlugs);
+
+        // Example: Update the user's preferred languages in the database.
+        // await db.user.update({
+        //         where: { id: userId },
+        //         data: { preferredLanguages: selectedSlugs },
+        // });
+
+        return { success: true };
+}       

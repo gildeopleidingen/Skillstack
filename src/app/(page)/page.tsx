@@ -1,5 +1,20 @@
 import { auth } from "@/auth";
+import { LanguageSelector } from "@/components/language-selector";
 import { redirect } from "next/navigation";
+
+
+async function getTech() {
+        const tech = await fetch( `${process.env.API_URL}/tech` );
+        console.log("app/(site)/roadmap.ts -- tech: ", tech);
+
+        if (!tech.ok) {
+                throw new Error("Failed to fetch tech");
+        }
+
+        const techData = await tech.json();
+        console.log("app/(site)/roadmap.ts -- techData: ", techData);
+        return techData;
+}
 
 /**
  * No place like home..
@@ -22,15 +37,19 @@ export default async function Home() {
                 throw new Error("Failed to fetch quests");
         }
 
+        
+
         const quests = await response.json();
         console.log("app/(site)/roadmap.ts -- quests: ", quests);
 
         return (
                 <section className="mx-auto w-full max-w-3xl bg-white p-6 dark:bg-black">
                         <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-                                roadmap ....
+                                Tech selector ....
 
-                                <ul>
+                                <LanguageSelector items={await getTech()} selected={[]} />
+                                
+                                {/* <ul>
                                 {
                                         quests.map(q => (
                                                 <li key={q.uuid}>
@@ -38,7 +57,7 @@ export default async function Home() {
                                                 </li>
                                         ))
                                 }
-                                </ul>
+                                </ul> */}
 
                         </main>
 
