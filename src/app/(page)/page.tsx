@@ -37,8 +37,6 @@ export default async function Home() {
                 throw new Error("Failed to fetch quests");
         }
 
-        
-
         const quests = await response.json();
         console.log("app/(site)/roadmap.ts -- quests: ", quests);
 
@@ -48,7 +46,7 @@ export default async function Home() {
                                 Tech selector ....
 
                                 <LanguageSelector items={await getTech()} selected={[]} />
-                                
+
                                 {/* <ul>
                                 {
                                         quests.map(q => (

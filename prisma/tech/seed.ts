@@ -1,28 +1,28 @@
-import "dotenv/config";
-import { connectDB, db } from "@/lib/db";
+import 'dotenv/config';
+import { connectDB, db } from '@/lib/db';
 
 const tech = [
         {
-                slug: "python",
-                name: "Python",
+                slug: 'python',
+                name: 'Python'
         },
         {
-                slug: "cpp",
-                name: "C++"
+                slug: 'cpp',
+                name: 'C++'
         },
         {
-                slug: "objective-c",
-                name: "Objective C",
+                slug: 'javascript',
+                name: 'JavaScript'
         }
 ];
 
 export default async function techSeed(): Promise<void> {
         await connectDB();
         for (const d of tech) {
-          await db.tech.upsert({
-            where: { slug: d.slug },
-            create: d,
-            update: {},
-          });
+                await db.tech.upsert({
+                        where: { slug: d.slug },
+                        create: d,
+                        update: {}
+                });
         }
 }
