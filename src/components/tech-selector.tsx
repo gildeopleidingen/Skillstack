@@ -18,6 +18,26 @@ export function TechSelector({ items, selected }: Props) {
 
         // Handle checkbox changes
         function handleChange(slug: string, checked: boolean) {
+                const next = new Set(checkedSlugs);
+
+                if (checked) {
+                        next.add(slug);
+                } else {
+                        next.delete(slug);
+                }
+
+                setCheckedSlugs(next);
+
+                startTransition(async () => {
+                        try {
+                                await saveTech(Array.from(next));
+                        } catch (error) {
+                                console.error('Could not save tech:', error);
+                        }
+                });
+        }
+
+        function handleChangeOld(slug: string, checked: boolean) {
                 // Update the UI immediately.
                 setCheckedSlugs(current => {
                         const next = new Set(current);
@@ -40,10 +60,7 @@ export function TechSelector({ items, selected }: Props) {
                                         )
                                 );
                         } catch (error) {
-                                console.error(
-                                        'Could not save tech:',
-                                        error
-                                );
+                                console.error('Could not save tech:', error);
                         }
                 });
         }
