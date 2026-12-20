@@ -1,40 +1,62 @@
-"use server";
+'use server';
 
-import { db, connectDB } from "@/lib/db";
+import { auth } from '@/auth';
+import { db, connectDB } from '@/lib/db';
 
-
-export async function getCategories()
-{
-	await connectDB();
+export async function getCategories() {
+        await connectDB();
 
         const categories = await db.assignment.findMany();
 
         return categories;
 }
 
+export async function saveTech(selectedSlugs: string[]) {
+        const session = await auth();
 
-export async function saveSelectedCategoryTypes(categoryId: number)
-{
-	await connectDB();
+        if (!session?.user?.id) {
+                throw new Error('Unauthorized');
+        }
 
-        const categories = await db.categories.findMany();
+        const githubId = Number(session.user.id);
+        if (!Number.isSafeInteger(githubId)) {
+                throw new Error('Invalid user ID');
+        }
 
-        return categories;
-}
+        if (
+                !Array.isArray(selectedSlugs) ||
+                !selectedSlugs.every(slug => typeof slug === 'string')
+        ) {
+                throw new Error('Invalid technology selection');
+        }
 
-export async function saveLanguages(selectedSlugs: string[])
-{
         await connectDB();
 
-        // Save the selected languages for the user in the database.
-        // This is just a placeholder implementation; you should replace it with your actual logic.
-        console.log("Saving selected languages:", selectedSlugs);
+        // Remove duplicates and reject slugs that don't exist.
+        const uniqueSlugs = [...new Set(selectedSlugs)];
+        const techs = await db.tech.findMany({
+                where: { slug: { in: uniqueSlugs } },
+                select: { slug: true }
+        });
 
-        // Example: Update the user's preferred languages in the database.
-        // await db.user.update({
-        //         where: { id: userId },
-        //         data: { preferredLanguages: selectedSlugs },
-        // });
+        if (techs.length !== uniqueSlugs.length) {
+                throw new Error('One or more technologies are invalid');
+        }
+
+        await db.$transaction(async tx => {
+                await tx.userTechSelection.deleteMany({
+                        where: { user_github_id: githubId }
+                });
+
+                if (uniqueSlugs.length > 0) {
+                        await tx.userTechSelection.createMany({
+                                data: uniqueSlugs.map(slug => ({
+                                        user_github_id: githubId,
+                                        tech_slug: slug
+                                }))
+                        });
+                }
+        });
 
         return { success: true };
-}       
+}

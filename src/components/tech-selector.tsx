@@ -2,15 +2,15 @@
 
 import { useState, useTransition } from 'react';
 import Image from 'next/image';
-import { saveLanguages } from '@/app/actions';
-import type { Language } from '@/lib/languages';
+import { saveTech } from '@/app/actions';
+import type { Tech } from '@/lib/tech';
 
 type Props = {
-        selected: Language[];
-        items: ReadonlyArray<Language>;
+        selected: Array<Tech>;
+        items: Array<Tech>;
 };
 
-export function LanguageSelector({ selected, items }: Props) {
+export function TechSelector({ items, selected }: Props) {
         const [checkedSlugs, setCheckedSlugs] = useState(
                 () => new Set(selected.map(lang => lang.slug))
         );
@@ -29,7 +29,7 @@ export function LanguageSelector({ selected, items }: Props) {
                 // Save the new selection on the server.
                 startTransition(async () => {
                         try {
-                                await saveLanguages(
+                                await saveTech(
                                         Array.from(
                                                 new Set([
                                                         ...checkedSlugs,
@@ -41,10 +41,9 @@ export function LanguageSelector({ selected, items }: Props) {
                                 );
                         } catch (error) {
                                 console.error(
-                                        'Could not save languages:',
+                                        'Could not save tech:',
                                         error
                                 );
-                                // In production, restore the previous state or show an error.
                         }
                 });
         }

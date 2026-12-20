@@ -1,64 +1,50 @@
-import { auth } from "@/auth";
-import { LanguageSelector } from "@/components/language-selector";
-import { redirect } from "next/navigation";
-
-
-async function getTech() {
-        const tech = await fetch( `${process.env.API_URL}/tech` );
-        console.log("app/(site)/roadmap.ts -- tech: ", tech);
-
-        if (!tech.ok) {
-                throw new Error("Failed to fetch tech");
-        }
-
-        const techData = await tech.json();
-        console.log("app/(site)/roadmap.ts -- techData: ", techData);
-        return techData;
-}
+import { auth } from '@/auth';
+import { TechSelector } from '@/components/tech-selector';
+import { redirect } from 'next/navigation';
+import { connectDB, db } from '@/lib/db';
 
 /**
  * No place like home..
  *
- * Overhere we need a language selector
- * and the quests
+ * Over here we need a tech selector
  **/
 export default async function Home() {
-        const session = await auth()
+        const session = await auth();
 
-        // TODO do this in middleware??? or howto do this every request??
-        if (!session?.user) {
-                redirect("/login")
+        if (!session?.user?.id) {
+                redirect('/login');
         }
 
-        const response = await fetch( `${process.env.API_URL}/quests` );
-        console.log("app/(site)/roadmap.ts -- response: ", response);
-
-        if (!response.ok) {
-                throw new Error("Failed to fetch quests");
+        const githubId = Number(session.user.id);
+        if (!Number.isSafeInteger(githubId)) {
+                throw new Error('Invalid user ID in session');
         }
 
-        const quests = await response.json();
-        console.log("app/(site)/roadmap.ts -- quests: ", quests);
+        await connectDB();
+
+        // Fetch all tech items and the user's selected techs in parallel
+        const [items, selections] = await Promise.all([
+                db.tech.findMany(),
+                db.userTechSelection.findMany({
+                        where: { user_github_id: githubId },
+                        include: { tech: true }
+                })
+        ]);
+
+        const selected = selections.map(({ tech }) => tech);
 
         return (
-                <section className="mx-auto w-full max-w-3xl bg-white p-6 dark:bg-black">
-                        <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-                                Tech selector ....
+                <section className='mx-auto w-full max-w-3xl bg-white p-6 dark:bg-black'>
+                        <main className='flex w-full max-w-3xl flex-1 flex-col items-center justify-between bg-white px-16 py-32 sm:items-start dark:bg-black'>
+                                <h3 className='text-xl font-bold'>
+                                        Tech selector
+                                </h3>
 
-                                <LanguageSelector items={await getTech()} selected={[]} />
-
-                                {/* <ul>
-                                {
-                                        quests.map(q => (
-                                                <li key={q.uuid}>
-                                                        <a href={"/quest/" + q.slug}>{q.name} click me!!!!!!!!!!</a>
-                                                </li>
-                                        ))
-                                }
-                                </ul> */}
-
+                                <TechSelector
+                                        items={items}
+                                        selected={selected}
+                                />
                         </main>
-
                 </section>
-        )
+        );
 }
