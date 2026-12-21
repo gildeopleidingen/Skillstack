@@ -23,17 +23,20 @@ export default async function quest({ params }) {
 
         return (
                 <div className='flex flex-1 flex-col items-center justify-center bg-zinc-50 dark:bg-black'>
+
+                	
                         <main className='w-full max-w-3xl bg-white px-6 py-16 sm:px-16 dark:bg-black'>
-                                <ul className='quest-tree'>
+                        	  {questData[0]?.name}
+                                {/*<ul className='quest-tree'>
                                         <li
                                                 className='quest-node'
                                                 key={questData.uuid}
                                         >
                                                 <div className='quest-card quest-card--root'>
-                                                        {questData.title}
+                                                        {questData[0]?.title}
                                                 </div>
 
-                                                <ul className='track-tree'>
+                                             {   <ul className='track-tree'>
                                                         {questData?.tracks?.map(
                                                                 track => (
                                                                         <li
@@ -68,9 +71,9 @@ export default async function quest({ params }) {
                                                                         </li>
                                                                 )
                                                         )}
-                                                </ul>
+                                                </ul>}
                                         </li>
-                                </ul>
+                                </ul>*/}
                         </main>
                 </div>
         );

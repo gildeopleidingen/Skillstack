@@ -50,7 +50,7 @@ export async function getQuests(selected: Tech[]) {
 export async function getQuestData(slug: string) {
         await connectDB();
 
-        const questData = await db.assignment.findMany({
+        const questData = await db.quest.findMany({
                 where: { slug }
         });
 
