@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { saveTech } from '@/app/actions';
-import type { Tech } from '@/lib/tech';
+import type { Tech } from '@/lib/Models';
 
 type Props = {
         selected: Array<Tech>;
@@ -11,6 +12,8 @@ type Props = {
 };
 
 export function TechSelector({ items, selected }: Props) {
+        const router = useRouter();
+
         const [checkedSlugs, setCheckedSlugs] = useState(
                 () => new Set(selected.map(lang => lang.slug))
         );
@@ -18,6 +21,7 @@ export function TechSelector({ items, selected }: Props) {
 
         // Handle checkbox changes
         function handleChange(slug: string, checked: boolean) {
+
                 const next = new Set(checkedSlugs);
 
                 if (checked) {
@@ -30,35 +34,9 @@ export function TechSelector({ items, selected }: Props) {
 
                 startTransition(async () => {
                         try {
+                                // Save the updated tech selections to the server and refresh the page
                                 await saveTech(Array.from(next));
-                        } catch (error) {
-                                console.error('Could not save tech:', error);
-                        }
-                });
-        }
-
-        function handleChangeOld(slug: string, checked: boolean) {
-                // Update the UI immediately.
-                setCheckedSlugs(current => {
-                        const next = new Set(current);
-                        if (checked) next.add(slug);
-                        else next.delete(slug);
-                        return next;
-                });
-
-                // Save the new selection on the server.
-                startTransition(async () => {
-                        try {
-                                await saveTech(
-                                        Array.from(
-                                                new Set([
-                                                        ...checkedSlugs,
-                                                        ...(checked
-                                                                ? [slug]
-                                                                : [])
-                                                ]).values()
-                                        )
-                                );
+                                router.refresh();
                         } catch (error) {
                                 console.error('Could not save tech:', error);
                         }

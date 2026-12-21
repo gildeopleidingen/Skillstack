@@ -1,7 +1,8 @@
 'use server';
-
 import { auth } from '@/auth';
 import { db, connectDB } from '@/lib/db';
+import { Quest, Tech } from '@/lib/Models';
+
 
 export async function getCategories() {
         await connectDB();
@@ -9,6 +10,35 @@ export async function getCategories() {
         const categories = await db.assignment.findMany();
 
         return categories;
+}
+
+
+export async function getTechs(githubId: number) {
+        
+        await connectDB();
+        
+        // Fetch all tech items and the user's selected techs in parallel
+        const [items, selections] = await Promise.all([
+                db.tech.findMany(),
+                db.userTechSelection.findMany({
+                        where: { user_github_id: githubId },
+                        include: { tech: true }
+                })
+        ]);
+
+        return { items, selections };
+}
+
+export async function getQuests(selected: Tech[]) {
+        await connectDB();
+
+        const quests = await db.assignment.findMany({
+                        where: {
+                                tech_slug: { in: selected.map((tech) => tech.slug) },
+                        },
+                        include: { paths: true },
+                        });
+        return quests;
 }
 
 export async function saveTech(selectedSlugs: string[]) {
