@@ -42,7 +42,7 @@ export function QuestSelector({ selected, quests }: Props) {
                                 {quests.map(quest => (
                                         <li key={quest.uuid}>
                                                 <Link
-                                                        href={`/quests/${quest.slug}`}
+                                                        href={`/quest/${quest.slug}`}
                                                         className='group relative block h-64 overflow-hidden rounded-2xl bg-gray-800 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-600'
                                                         style={{
                                                                 backgroundImage: `url("/quest-images/${quest.slug}.jpg")`

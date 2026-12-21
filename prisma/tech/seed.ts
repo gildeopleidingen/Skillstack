@@ -13,6 +13,14 @@ const tech = [
         {
                 slug: 'javascript',
                 name: 'JavaScript'
+        },
+        {
+                slug: 'typescript',
+                name: 'TypeScript'
+        },
+        {
+                slug: 'Programming Fundamentals',
+                name: 'Programming Fundamentals'
         }
 ];
 

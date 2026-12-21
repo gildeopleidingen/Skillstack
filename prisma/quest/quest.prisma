@@ -4,6 +4,27 @@ model quest {
         slug String
 
         tracks track[]
+        nodes  quest_node[]
+}
+
+model quest_node {
+        uuid      String @id @default(uuid(7)) @db.Uuid
+        quest_uuid String @db.Uuid
+        quest     quest  @relation(fields: [quest_uuid], references: [uuid], onDelete: Cascade)
+
+        parent_uuid String?     @db.Uuid
+        parent      quest_node? @relation("quest_node_tree", fields: [parent_uuid, quest_uuid], references: [uuid, quest_uuid], onDelete: Cascade)
+        children    quest_node[] @relation("quest_node_tree")
+
+        position Int
+        node_type quest_node_type
+        title     String
+
+        assignment_uuid String?     @db.Uuid
+        assignment      assignment? @relation(fields: [assignment_uuid], references: [uuid])
+
+        @@unique([uuid, quest_uuid])
+        @@index([quest_uuid, parent_uuid, position])
 }
 
 model track {
@@ -25,4 +46,10 @@ model path {
 
         assignment_uuid String     @db.Uuid
         assignment      assignment @relation(fields: [assignment_uuid], references: [uuid])
+}
+
+enum quest_node_type {
+        section
+        lesson
+        assignment
 }

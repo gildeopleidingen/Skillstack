@@ -4,8 +4,17 @@
 > This project is powered by Gilde Opleidingen ICT College and Comenius Teaching Fellows
 
 
-## Dependencies
+## TODO 20261221 discussion
 
+Assignment we need programming languages
+at the quest we need tech
+
+We want introduction quest.
+ - programmeer principes
+ - design patronen etc..
+
+
+## Dependencies
 Minimum Node.js version > 22
 Minimum Postgres version > 18
 

@@ -2,14 +2,14 @@ import "dotenv/config";
 import { connectDB, db } from "@/lib/db";
 
 const assignment = [
-          {
+        {
                 uuid:  "01a1c5e3-1289-751b-9245-7729380c79f9",
                 title: "Hello World",
-                  slug: "hello-world",
+                slug: "hello-world",
                 description: "Tell the world you are about to code",
-                  icon: "PhotoURL",
+                icon: "PhotoURL",
                 assignment_type: "learning"
-          },
+        },
         {
                 uuid:  "01a1c5e3-1289-751b-9245-7729380c79d9",
                 title: "Hello World C++",

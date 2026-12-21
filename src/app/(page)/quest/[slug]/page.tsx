@@ -1,63 +1,77 @@
+import { getQuestData } from '@/app/actions';
 
-export default async function quest({params}) {
-
-	// Get Slug
+export default async function quest({ params }) {
+        // Get Slug
         const p = await params;
-        console.log('app/(site)/quest/[slug]/page.tsx -- quest -- slug: ', p.slug);
-        if( !p || !p.slug) {
-                throw new Error("Missing slug");
+        console.log(
+                'app/(site)/quest/[slug]/page.tsx -- quest -- slug: ',
+                p.slug
+        );
+        if (!p || !p.slug) {
+                throw new Error('Missing slug');
         }
 
         // Api call to get track and paths
-        const response = await fetch(process.env.API_URL + "/quest/" + p.slug );
-        const questData = await response.json();
-        console.log('app/(site)/quest/[slug]/page.tsx -- quest -- questData: ', questData);
-
+        // const response = await fetch(process.env.API_URL + "/quest/" + p.slug );
+        // const questData = await response.json();
+        // Removed the above fetch call and replaced it with a direct call to getQuestData for better performance and to avoid unnecessary network requests.
+        const questData = await getQuestData(p.slug);
+        console.log(
+                'app/(site)/quest/[slug]/page.tsx -- quest -- questData: ',
+                questData
+        );
 
         return (
-                <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-                        <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-                               <ul className="quest-tree">
-                                {
-                                        questData.map(
-                                                (q) => (
-                                                        <li className="quest-node" key={q.quest_uuid}>
-                                                               <div className="quest-card quest-card--root">
-                                                                        {q.quest_name}
-                                                                </div>
-                                                                <br />
-                                                                <ul className="track-tree">
+                <div className='flex flex-1 flex-col items-center justify-center bg-zinc-50 dark:bg-black'>
+                        <main className='w-full max-w-3xl bg-white px-6 py-16 sm:px-16 dark:bg-black'>
+                                <ul className='quest-tree'>
+                                        <li
+                                                className='quest-node'
+                                                key={questData.uuid}
+                                        >
+                                                <div className='quest-card quest-card--root'>
+                                                        {questData.title}
+                                                </div>
 
-                                                                {q.tracks.map(t => (
-                                                                        <li className="track-node" key={t.track_uuid}>
-                                                                                <div className="quest-card">
-                                                                                        <div>{t.track_name}</div>
+                                                <ul className='track-tree'>
+                                                        {questData?.tracks?.map(
+                                                                track => (
+                                                                        <li
+                                                                                className='track-node'
+                                                                                key={
+                                                                                        track.track_uuid
+                                                                                }
+                                                                        >
+                                                                                <div className='quest-card'>
+                                                                                        <div>
+                                                                                                {
+                                                                                                        track.track_name
+                                                                                                }
+                                                                                        </div>
+
                                                                                         <ul>
-                                                                                        {
-                                                                                                t.paths.map(p => (
-                                                                                                        <li key={p.uuid}>
-                                                                                                                <ul>
-                                                                                                                {
-                                                                                                                        <li key={p.assigment_uuid}>bla</li>
-                                                                                                                }
-                                                                                                                </ul>
-                                                                                                        </li>
-
-                                                                                                ))
-                                                                                        }
+                                                                                                {track.paths.map(
+                                                                                                        path => (
+                                                                                                                <li
+                                                                                                                        key={
+                                                                                                                                path.uuid
+                                                                                                                        }
+                                                                                                                >
+                                                                                                                        {
+                                                                                                                                path.assignment_uuid
+                                                                                                                        }
+                                                                                                                </li>
+                                                                                                        )
+                                                                                                )}
                                                                                         </ul>
                                                                                 </div>
                                                                         </li>
-                                                                        ))
-                                                                }
-                                                                </ul>
-                                                        </li>
-                                                )
-                                        )
-                                }
+                                                                )
+                                                        )}
+                                                </ul>
+                                        </li>
                                 </ul>
-
                         </main>
                 </div>
         );
-};
+}

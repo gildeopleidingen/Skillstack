@@ -14,6 +14,7 @@ model assignment {
         submissions submission[]
         version     Int          @default(1)
         paths       path[]
+        quest_nodes quest_node[]
 }
 
 model assignment_test {

@@ -14,9 +14,9 @@ export async function getCategories() {
 
 
 export async function getTechs(githubId: number) {
-        
+
         await connectDB();
-        
+
         // Fetch all tech items and the user's selected techs in parallel
         const [items, selections] = await Promise.all([
                 db.tech.findMany(),
@@ -39,6 +39,16 @@ export async function getQuests(selected: Tech[]) {
                         include: { paths: true },
                         });
         return quests;
+}
+
+export async function getQuestData(slug: string) {
+        await connectDB();
+
+        const questData = await db.assignment.findMany({
+                where: { slug }
+        });
+
+        return questData;
 }
 
 export async function saveTech(selectedSlugs: string[]) {

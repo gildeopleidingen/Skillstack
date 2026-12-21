@@ -1,6 +1,6 @@
 # API
 
->
+> For now we decided no API, we will use ORM in server components
 
 Endpoints
 
