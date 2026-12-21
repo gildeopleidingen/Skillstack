@@ -3,5 +3,6 @@ model tech {
   name String
 
   assignments assignment[]
+  quests quest[] @relation("QuestTech")
   userSelections UserTechSelection[]
 }

@@ -32,12 +32,18 @@ export async function getTechs(githubId: number) {
 export async function getQuests(selected: Tech[]) {
         await connectDB();
 
-        const quests = await db.assignment.findMany({
-                        where: {
-                                tech_slug: { in: selected.map((tech) => tech.slug) },
+        const quests = await db.quest.findMany({
+                where: {
+                        techs: {
+                                some: {
+                                        slug: {
+                                                in: selected.map(tech => tech.slug),
+                                        },
+                                },
                         },
-                        include: { paths: true },
-                        });
+                },
+        });
+
         return quests;
 }
 

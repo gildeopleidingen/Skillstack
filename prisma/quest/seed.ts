@@ -12,7 +12,53 @@ const quest = [
                 name: "Python foundations",
                 slug: "python-foundations",
         },
-];
+        {
+                uuid: "e1a1c5e3-1289-751b-9245-7729380c79f6",
+                name: "JavaScript essentials",
+                slug: "javascript-essentials",
+        },
+        {
+                uuid: "e1a1c5e3-1289-751b-9245-7729380c79f5",
+                name: "Modern web with TypeScript",
+                slug: "typescript-web",
+        },
+        {
+                uuid: "e1a1c5e3-1289-751b-9245-7729380c79f4",
+                name: "Programming fundamentals",
+                slug: "programming-fundamentals",
+        },
+] as const;
+
+const questTech = [
+        {
+                quest_uuid: "e1a1c5e3-1289-751b-9245-7729380c79f8",
+                tech_slug: "python",
+        },
+        {
+                quest_uuid: "e1a1c5e3-1289-751b-9245-7729380c79f8",
+                tech_slug: "cpp",
+        },
+        {
+                quest_uuid: "e1a1c5e3-1289-751b-9245-7729380c79f7",
+                tech_slug: "python",
+        },
+        {
+                quest_uuid: "e1a1c5e3-1289-751b-9245-7729380c79f6",
+                tech_slug: "javascript",
+        },
+        {
+                quest_uuid: "e1a1c5e3-1289-751b-9245-7729380c79f5",
+                tech_slug: "javascript",
+        },
+        {
+                quest_uuid: "e1a1c5e3-1289-751b-9245-7729380c79f5",
+                tech_slug: "typescript",
+        },
+        {
+                quest_uuid: "e1a1c5e3-1289-751b-9245-7729380c79f4",
+                tech_slug: "Programming Fundamentals",
+        },
+] as const;
 
 const questNodes = [
         {
@@ -171,6 +217,19 @@ export default async function questSeed(): Promise<void> {
                         where: { uuid: d.uuid },
                         create: d,
                         update: {},
+                });
+        }
+
+        for (const d of quest) {
+                const techs = questTech
+                        .filter(relation => relation.quest_uuid === d.uuid)
+                        .map(relation => ({ slug: relation.tech_slug }));
+
+                await db.quest.update({
+                        where: { uuid: d.uuid },
+                        data: {
+                                techs: { set: techs },
+                        },
                 });
         }
 

@@ -5,6 +5,7 @@ model quest {
 
         tracks track[]
         nodes  quest_node[]
+        techs  tech[] @relation("QuestTech")
 }
 
 model quest_node {

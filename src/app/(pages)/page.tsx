@@ -29,12 +29,8 @@ export default async function Home() {
         const selected = selections.map(({ tech }) => tech);
 
         const quests: Quest[] = selected.length
-                        ? (await getQuests(selected)).map((quest) => ({
-                                ...quest,
-                                name: quest.title,
-                                tracks: quest.paths,
-                        } as unknown as Quest))
-                        : [];
+                ? await getQuests(selected)
+                : [];
 
         return (
                 <section className='mx-auto w-full max-w-3xl bg-white p-6 dark:bg-black'>

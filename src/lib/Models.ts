@@ -3,14 +3,8 @@ export type Tech = {
   name: string;
 };
 
-export type track = {
-  name: string
-}
-
 export type Quest = {
-        uuid: string 
-        name: string
-        slug: string
-
-        tracks: track[]
+        uuid: string;
+        name: string;
+        slug: string;
 };
