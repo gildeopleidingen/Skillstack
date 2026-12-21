@@ -1,3 +1,4 @@
+// quest
 import { getQuestData } from '@/app/actions';
 
 export default async function quest({ params }) {
