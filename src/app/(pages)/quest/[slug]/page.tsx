@@ -12,7 +12,7 @@ type QuestPageParam = {
 const QuestPage = async (props: QuestPageProp) => 
 {
         // Get Slug
-        const p = await props?.params;
+        const p:QuestPageParam = await props?.params;
         console.log(
                 'app/(site)/quest/[slug]/page.tsx -- quest -- slug: ',
                 p.slug
