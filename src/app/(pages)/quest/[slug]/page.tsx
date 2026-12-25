@@ -1,5 +1,7 @@
 // quest
 import { getQuestData } from '@/app/actions';
+import Quest from '@/components/quest';
+
 
 type QuestPageProp = {
         params: QuestPageParam;
@@ -30,17 +32,18 @@ const QuestPage = async (props: QuestPageProp) =>
         return (
                 <div className='flex flex-1 flex-col items-center justify-center bg-zinc-50 dark:bg-black'>
                         <main className='w-full max-w-3xl bg-white px-6 py-16 sm:px-16 dark:bg-black'>
-                {questData?.name}
-                <ul className="quest-tree">
-                {
-                        questData?.nodes.map(n => (
-                                <li key={n.uuid} className="quest-node">
-                                        {n.node_type} -- {n.title}
-                                </li>
-                        ))
-                }
-                </ul>
-
+				{questData?.name}
+				<ul className="quest-tree">
+				{
+					questData?.nodes.map(n => (
+					<li key={n.uuid} className="quest-node">
+						{n.node_type} -- {n.title}
+					</li>
+					))
+				}
+				</ul>
+                	
+                	<Quest />
                         </main>
                 </div>
         );
