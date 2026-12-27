@@ -1,231 +1,255 @@
 # Skillstack
 
-> SkillStack is an innovative learning platform that executes student code in a secure sandbox and provides immediate, targeted feedback. It combines adaptive learning paths (learning → practicing → quests) with game elements and a leaderboard to boost motivation and a sense of ownership.
-> This project is powered by Gilde Opleidingen ICT College and Comenius Teaching Fellows
+A programming learning platform built with TypeScript, PostgreSQL and Kysely.
 
+## Tech Stack
 
-## TODO 20261221 discussion
+- TypeScript
+- PostgreSQL
+- Kysely – SQL query builder
+- Kysely Migrator – Database migrations
+- Kysely Codegen – TypeScript database types
+- Node.js
 
-Assignment we need programming languages
-at the quest we need tech
+## Requirements
 
-We want introduction quest.
- - programmeer principes
- - design patronen etc..
+- Node.js
+- npm
+- PostgreSQL
 
+## Getting Started
 
-## Dependencies
-Minimum Node.js version > 22
-Minimum Postgres version > 18
+### 1. Clone the repository
 
-## Setup
-
-Copy the .env_example to .env and change configuration.
-
-Install dependencies by using:
-```bash
-npm install --force
+```sh
+git clone <repository-url>
+cd skillstack-manual
 ```
 
-### Database
+### 2. Install dependencies
 
-After creating the .env file with the right database URL.
-
-
-Generate Prisma client
-```bash
-npx prisma generate
-```
-You can create the database with the command:
-```bash
-npx prisma db push
+```sh
+npm install
 ```
 
+### 3. Create a PostgreSQL database
 
-
-To Seed the database with test rows:
-
-```bash
- npx prisma db seed
-```
-To create a new migration (after changing .prisma files in prisma folder)
-
-```bash
-npx prisma migrate dev --name rename_exercises_to_assessments --create-only
+```sh
+createdb skillstack
 ```
 
-To validate the changes:
-
-```bash
-npx prisma validate
-```
-
-To create the new migration and apply it:
-
-```bash
-npx prisma migrate dev
-```
-#### Windows database postgresql installation
+Alternatively, use PostgreSQL:
 
 ```sql
-CREATE USER jafer WITH PASSWORD '**********';
-
- CREATE DATABASE skillstack;
-
- GRANT ALL PRIVILEGES ON DATABASE "skillstack" to jafer;
-
- GRANT USAGE, CREATE ON SCHEMA public TO jafer;
- ALTER USER jafer CREATEDB;
+CREATE DATABASE skillstack;
 ```
 
-#### Linux database postgresql installation
+### 4. Configure environment variables
 
-Linux as root:
+Create a `.env` file in the project root, see .env_example
 
-```bash
-apt install postgresql postgresql-client
-
-su - postgres
-createuser --pwprompt rayit
-Enter password for new role: 
-Enter it again: 
-createdb -O rayit skillstack
-
+```env
+DATABASE_URL="postgres://username:password@localhost:5432/skillstack"
 ```
 
-Gentoo as root:
+Replace the credentials with your PostgreSQL username and password.
 
-```bash
-emerge --ask dev-db/postgresql
+### 5. Run database migrations
 
-emerge --config dev-db/postgresql:18 
+Initialize the database:
 
-systemctl start postgresql-18.service 
-
-systemctl enable postgresql-18.service 
-
-su - postgres
-psql 
-
-postgres=# CREATE ROLE rayit WITH LOGIN PASSWORD '****';
-CREATE ROLE
-postgres=# CREATE DATABASE skillstack WITH OWNER rayit;
-CREATE DATABASE
-
-```
-#### OpenBSD installation
-
-As root:
-```bash
-doas pkg_add debug-postgresql-client postgresql-server rust
+```sh
+npm run db:migrate
 ```
 
-Initialize:
-```bash
-doas su - _postgresql -c 'initdb -D /var/postgresql/data -U postgres -A scram-sha-256 -W'
+This creates the database schema, including tables, relationships, indexes and PostgreSQL enums.
+
+**Important:** Fresh installations must run migrations directly. Do not run `db:baseline`.
+
+### 6. Generate TypeScript database types
+
+```sh
+npm run db:types
 ```
 
-Create user and DB:
-```bash
-doas su - _postgresql
-createuser -U postgres rayit -P
-createdb -U postgres skillstack -O rayit
+This generates TypeScript definitions from your PostgreSQL schema:
+
+```text
+database/types.ts
 ```
 
-prisma-engine:
-```bash
-git clone https://github.com/prisma/prisma-engines.git
-cd prisma-engines
-git checkout d1b3f377ca835d73fd50954a5e22128b9ebdd6b8
-git submodule update --init --recursive
+Run this command whenever the database schema changes.
+
+### 7. Seed development data (optional)
+
+Populate the database with example data:
+
+```sh
+npm run db:seed
 ```
 
-Solve problem with ssl
-```bash
-doas pkg_add openssl
-mkdir -p /tmp/prisma-openssl-pc
-cp /usr/local/lib/pkgconfig/eopenssl35.pc /tmp/prisma-openssl-pc/openssl.pc
+This inserts example:
 
-PKG_CONFIG_PATH=/tmp/prisma-openssl-pc:/usr/local/lib/pkgconfig \
-  pkg-config --modversion openssl
-PKG_CONFIG_PATH=/tmp/prisma-openssl-pc:/usr/local/lib/pkgconfig \
-  pkg-config --cflags --libs openssl
+- Users
+- Technologies
+- Assignments
+- Assignment tests
+- Quests
+- Quest nodes
+- Tracks
+- Paths
+- Submissions
+
+Seeding is intended for development environments.
+
+### 8. Start the application
+
+```sh
+npm run dev
 ```
 
+---
 
-```bash
-cargo clean
-PKG_CONFIG_PATH=/tmp/prisma-openssl-pc:/usr/local/lib/pkgconfig \
-  cargo build --release
+## Database Commands
 
-CARGO_BUILD_JOBS=1 \
-CARGO_PROFILE_RELEASE_LTO=false \
-CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 \
-PKG_CONFIG_PATH=/tmp/prisma-openssl-pc:/usr/local/lib/pkgconfig \
-cargo build --release -j 1 -p schema-engine-cli --bin schema-engine
+| Command | Description |
+|---|---|
+| `npm run db:migrate` | Apply pending migrations |
+| `npm run db:types` | Generate TypeScript database types |
+| `npm run db:seed` | Insert development data |
+| `npm run db:baseline` | Register an existing database as already migrated |
 
+## Database Architecture
+
+Skillstack uses PostgreSQL as its source of truth.
+
+| Component | Responsibility |
+|---|---|
+| PostgreSQL | Database storage |
+| Kysely | Type-safe SQL queries |
+| Kysely Migrator | Schema migrations |
+| Kysely Codegen | TypeScript type generation |
+| Seed scripts | Development data |
+
+## Database Migrations
+
+Database migrations are located in:
+
+```text
+src/database/migrations/
 ```
 
-Run db push:
-```bash
-LD_LIBRARY_PATH=/usr/local/lib/eopenssl35 \
-PRISMA_SCHEMA_ENGINE_BINARY=/home/rayit/Software/prisma-engines/target/release/schema-engine \
-npx prisma db push
+Each migration represents a schema change.
+
+### Creating a migration
+
+Create a new migration file using the next sequential number.
+
+Example:
+
+```text
+002_add_assignment_difficulty.ts
 ```
 
-#### Quick reference commands 
+A migration contains two functions:
 
-see: npm run 
+```typescript
+import { sql, type Kysely } from "kysely";
 
-### Used by Auth
+export async function up(db: Kysely<any>): Promise<void> {
+  await sql`
+    ALTER TABLE assignment
+    ADD COLUMN difficulty integer NOT NULL DEFAULT 1
+  `.execute(db);
+}
 
-AUTH_SECRET=21c8409eb12f7c2e0d74fe8a61b8ec362d5926c40a758ef204...
-
-### GitHub OAuth App credentials
-
-AUTH_GITHUB_ID=Ov23lipfbFJQzLspBO3t
-AUTH_GITHUB_SECRET=...
-
-### URL used by Auth.js to construct callbacks
-
-#### Example: http://localhost:3000
-
-AUTH_URL=http://localhost:3000
-
-
-## Design stuff
-
-Using shadcn.
-
-https://ui.shadcn.com/docs
-
-To add extra features use for example:
-```bash
-npx shadcn@latest add dropdown-menu
-
-npx shadcn@latest add sonner    
+export async function down(db: Kysely<any>): Promise<void> {
+  await sql`
+    ALTER TABLE assignment
+    DROP COLUMN difficulty
+  `.execute(db);
+}
 ```
 
-## TDD  (tests)
+Apply the migration:
 
-- Vitest for unit and integration tests (*.test.ts files)
-- React Testing Library (Jest) for client components
-- Playwright for full browser tests (*.spec.ts files)
-
-### Vitest (unit and integration testing)
-Run tests with Vitest (combined with jest-dom):
-```bash
-npm run test:unit
+```sh
+npm run db:migrate
 ```
 
-### Playwright (e2e testing)
+Regenerate database types:
 
-First install Playwright and browsers
-```bash
-npx playwright install
+```sh
+npm run db:types
 ```
 
-Then run test command
-```bash
-npm run test:e2e
+### Migration rules
+
+- Never modify migrations that have already been applied.
+- Always commit migration files to Git.
+- Always back up production databases before migrations.
+- Use `up()` for applying changes.
+- Use `down()` for reverting changes when safe.
+
+## Existing Database (Prisma to Kysely)
+
+If you already have a database created using the previous Prisma setup, you must baseline it instead of applying the initial migration.
+
+### Migration procedure
+
+1. Back up your existing database.
+2. Verify that the existing schema matches `001_initial.ts`.
+3. Run:
+
+```sh
+npm run db:baseline
 ```
+
+4. Generate TypeScript types:
+
+```sh
+npm run db:types
+```
+
+The baseline command registers the existing schema in Kysely's migration history without recreating tables or deleting data.
+
+**Never run `db:baseline` on a fresh database.**
+
+## OpenBSD Notes
+
+PostgreSQL and Kysely can be used on OpenBSD.
+
+Install PostgreSQL using the OpenBSD package manager:
+
+```sh
+doas pkg_add postgresql-server
+```
+
+Initialize and configure PostgreSQL according to the installed package's instructions.
+
+Start PostgreSQL using the appropriate OpenBSD service configuration.
+
+Check the PostgreSQL installation:
+
+```sh
+psql --version
+```
+
+## Environment Variables
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+
+Never commit `.env` files or database credentials to Git.
+
+## Development Guidelines
+
+- PostgreSQL is the source of truth.
+- Use Kysely for database queries.
+- Use migrations for schema changes.
+- Generate TypeScript types from the actual database.
+- Keep development seed data separate from production data.
+- Avoid destructive database operations.
+- Back up important data regularly.
+
