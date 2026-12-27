@@ -50,3 +50,5 @@ next-env.d.ts
 /test-results
 
 .devin
+
+skillstack-manuel/node-modules

@@ -15,11 +15,6 @@ const config: Config = {
       }
     },
     extend: {
-      fontFamily: {
-        serif: ['var(--font-serif)', ...fontFamily.serif],
-        geist: ['var(--font-geist-sans)', ...fontFamily.sans],
-        'geist-mono': ['var(--font-geist-mono)', ...fontFamily.mono]
-      },
       colors: {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
@@ -80,6 +75,5 @@ const config: Config = {
     }
   },
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  plugins: [require('tailwindcss-animate')]
 }
 export default config
