@@ -1,6 +1,22 @@
 import { useEffect, useState } from "react";
+//import auth from "../auth";
 
 export default function Home() {
+
+        /*const session = await auth();
+
+        if (!session?.user?.id) {
+                redirect('/login');
+        }
+
+        const githubId = Number(session.user.id);
+        if (!Number.isSafeInteger(githubId)) {
+                throw new Error('Invalid user ID in session');
+        }
+
+ */
+
+
     const [skills, setSkills] = useState([]);
 
     useEffect(() => {

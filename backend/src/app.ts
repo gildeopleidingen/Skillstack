@@ -13,6 +13,7 @@ export function buildApp() {
     ],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   });
+
   app.get("/health", async () => {
     return {
       status: "ok",
