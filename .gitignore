@@ -1,52 +1,58 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-/generated
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-/dist
-
-# misc
+*.log
 .DS_Store
-*.pem
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
 /.idea
-/.alchemy
-/.prisma-composer
-package-lock.json
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+Thumbs.db
 
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
+# Dependencies
+/vendor/
+/node_modules/
 
-# env files (can opt-in for committing if needed)
+# Laravel environment and runtime files
 .env
+.env.*
+!.env.example
+.phpunit.result.cache
+.phpunit.cache/
+storage/*.key
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
+bootstrap/cache/*.php
 
-# vercel
-.vercel
+# Build output
+/public/build
+/public/hot
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# IDE and editor files
+.idea/
+.vscode/
+*.sublime-workspace
 
-# Test results
-/test-results
+# OS files
+.DS_Store
+Thumbs.db
 
-.devin
+# Test and coverage output
+/coverage/
+
+

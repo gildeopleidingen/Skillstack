@@ -1,8 +1,0 @@
-model tech {
-  slug String @id
-  name String
-
-  assignments assignment[]
-  quests quest[] @relation("QuestTech")
-  userSelections UserTechSelection[]
-}
