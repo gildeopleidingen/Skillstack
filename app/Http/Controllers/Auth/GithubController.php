@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
+use App\Models\User;
 
 class GithubController extends Controller
 {
@@ -14,7 +15,10 @@ class GithubController extends Controller
                 try {
                         return Socialite::driver('github')->redirect();
                 } catch (\Throwable $th) {
-                        return redirect('/login')->with('error', 'Failed to initiate GitHub login. Please try again.');
+
+                        report($th); // Log the error for debugging purposes
+                        $message = app()->isLocal() ? $th->getMessage() : 'An error occurred while trying to initiate GitHub login.';
+                        return redirect('/login')->with('error', $message);
                 }
         }
 
@@ -35,7 +39,9 @@ class GithubController extends Controller
 
                         return redirect('/tasks');
                 } catch (\Throwable $th) {
-                        return redirect('/login')->with('error', 'Failed to login with GitHub. Please try again.');
+                        report($th); // Log the error for debugging purposes    
+                        $message = app()->isLocal() ? $th->getMessage() : 'An error occurred while trying to log in with GitHub.';
+                        return redirect('/login')->with('error', $message);
                 }
         }
 }
