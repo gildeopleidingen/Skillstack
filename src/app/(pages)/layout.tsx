@@ -10,7 +10,8 @@ export default async function SiteLayout({children}: {children: React.ReactNode}
         return (
                 <div className="flex min-h-dvh flex-col">
                       <Header user={session.user} />
-                      <main className="flex-1 pt-8">{children}</main>
+                      
+                        <main className="flex-1 pt-8">{children}</main>
                       <Footer />
                 </div>
         )

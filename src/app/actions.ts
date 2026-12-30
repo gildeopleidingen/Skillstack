@@ -1,20 +1,17 @@
 'use server';
 import { auth } from '@/auth';
 import { db, connectDB } from '@/lib/db';
-import { Quest, Tech } from '@/lib/Models';
-
+import type { Tech }  from "@/lib/Models";
+/// import type { Tech } from "../generated/models";
+// import type { User } from "../generated/models";
 
 export async function getCategories() {
         await connectDB();
-
         const categories = await db.assignment.findMany();
-
         return categories;
 }
 
-
 export async function getTechs(githubId: number) {
-
         await connectDB();
 
         // Fetch all tech items and the user's selected techs in parallel
@@ -49,9 +46,26 @@ export async function getQuests(selected: Tech[]) {
 
 export async function getQuestData(slug: string) {
         await connectDB();
+        
+        // So overhere we need the quest logic
+        const quest = await db.quest.findMany({
+                where: {slug},
+        });
 
-        const questData = await db.quest.findMany({
-                where: { slug }
+        const q = quest[0];
+
+        const questData = await db.quest.findUnique({
+                where: { uuid: q.uuid },
+                include: {
+                        nodes: {
+                                include: {
+                                        assignment: true,
+                                        parent: true,
+                                        children: true,
+                                },
+                                orderBy: { position: "asc" },
+                        }
+                }
         });
 
         return questData;
