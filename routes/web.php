@@ -15,7 +15,7 @@ Route::get('/tasks', function () {
     $tasks = Task::orderBy('created_at', 'desc')->get();
 
     return view('tasks.index', ['tasks' => $tasks]);
-});
+})->middleware('auth');
 
 Route::get('/flash-test', function () {
     return redirect('/login')->with('error', 'Flash messages work.');
