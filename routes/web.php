@@ -17,3 +17,4 @@ Route::get('/tasks', function () {
     return view('tasks.index', ['tasks' => $tasks]);
 });
 
+require __DIR__ . '/login.php';
