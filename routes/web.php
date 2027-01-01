@@ -2,6 +2,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Models\Task;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\TechSelectionController;
 
 Route::get('/', HomeController::class)
         ->middleware('auth')

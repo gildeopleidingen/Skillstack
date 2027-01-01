@@ -3,15 +3,15 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use App\Model\Tech;
-use Illuminate\Htpp\Request;
 
 class TechSelectionController extends Controller
 {
         // Update
         public function update(Request $request): RedirectResponse
         {
-                $validated = $request->validte([
+                $validated = $request->validate([
                         "tech_slugs" => ['sometimes', 'array'],
                         "tech_slugs." => ['string', 'distinct', 'exists:tech,slug'],
                 ]);
