@@ -17,6 +17,11 @@ return new class extends Migration
                         $table->string('company')->nullable();
                         $table->string('location')->nullable();
                 });
+                
+                Schema::create('tech', function (Blueprint $table) {
+                        $table->string('slug')->primary();
+                        $table->string('name');
+                });
 
                 Schema::create('assignment', function (Blueprint $table) {
                         $table->uuid('uuid')->primary();

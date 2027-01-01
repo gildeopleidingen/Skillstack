@@ -19,4 +19,9 @@ Route::get('/flash-test', function () {
     return redirect('/login')->with('error', 'Flash messages work.');
 });
 
+
+Route::middleware('auth')->post('/tech-selection',
+        [TechSelectionController::class, 'update'])
+        ->name('tech-selection.update');
+
 require __DIR__ . '/login.php';

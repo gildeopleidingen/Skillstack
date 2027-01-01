@@ -665,3 +665,102 @@ html[data-theme="dark"] .site-logo__dark {
     }
 }
 
+.quest-section {
+    margin-top: 2rem;
+}
+
+.quest-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.25rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.quest-card {
+    position: relative;
+    display: flex;
+    min-height: 16rem;
+    align-items: flex-end;
+    overflow: hidden;
+    border-radius: 1rem;
+    color: #fff;
+    text-decoration: none;
+    background-color: #27332d;
+    background-image:
+        linear-gradient(to top, rgb(0 0 0 / 82%), rgb(0 0 0 / 10%) 75%),
+        var(--quest-image);
+    background-position: center;
+    background-size: cover;
+    box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 12%);
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.quest-card:hover {
+    transform: translateY(-0.25rem);
+    box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 20%);
+}
+
+.quest-card:focus-visible {
+    outline: 3px solid var(--focus-color, #26865b);
+    outline-offset: 4px;
+}
+
+.quest-card__content {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.25rem;
+}
+
+.quest-card__content strong {
+    font-size: 1.25rem;
+}
+
+.quest-card__content > span {
+    color: rgb(255 255 255 / 82%);
+}
+
+.quest-card__link {
+    margin-top: 0.5rem;
+    font-weight: 600;
+}
+
+.quest-empty {
+    margin-top: 1rem;
+    color: var(--text-muted);
+}
+
+.tech-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.tech-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-color, #ccc);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.tech-option:has(input:checked) {
+    border-color: var(--accent-color, #22a06b);
+    background: var(--accent-soft, #d9f3e5);
+}
+
+.tech-option input {
+    accent-color: var(--accent-color, #22a06b);
+}
+
+.tech-option img {
+    object-fit: contain;
+}
+
+.tech-save-button {
+    margin-top: 1rem;
+}
