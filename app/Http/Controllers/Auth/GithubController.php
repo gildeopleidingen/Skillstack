@@ -31,12 +31,16 @@ class GithubController extends Controller
 
                         Log::debug(print_r($githubUser, true));
 
+                        $company = $githubUser->user['company'] ?? null;
+                        $avatar_url = $githubUser->user['avatar_url'] ?? null;
+
                         // Add a random password as GitHub does not provide a password
                         $password = Str::random(40);
                         $user = User::updateOrCreate(
                                 ['github_id' => $githubUser->getId()],
                                 [
-                                        
+                                        'company' => $company ?? "",
+                                        'avatar_url' => $avatar_url, 
                                         'name' => $githubUser->getName() ?: $githubUser->getNickname(),
                                         'email' => $githubUser->getEmail(),
                                         'password' => bcrypt($password),
