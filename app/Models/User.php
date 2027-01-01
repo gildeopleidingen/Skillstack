@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
 
 #[Fillable(['name', 'email', 'password', 'github_id', 'username', 'company', 'avatar_url'])]
 #[Hidden(['password', 'remember_token'])]
@@ -34,5 +37,22 @@ class User extends Authenticatable
                         'email_verified_at' => 'datetime',
                         'password' => 'hashed',
                 ];
+        }
+
+        public function submissions(): HasMany
+        {
+                return $this->hasMany(Submission::class, 'user_id', 'github_id');
+        }
+
+        public function selectedTechnologies(): BelongsToMany
+        {
+                return $this->belongsToMany(
+                        Tech::class,
+                        'user_tech_selection',
+                        'user_github_id',
+                        'tech_slug',
+                        'github_id',
+                        'slug'
+                );
         }
 }
