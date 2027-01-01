@@ -27,7 +27,7 @@ class User extends Authenticatable
                 return [
                         'name' => 'string',
                         'email' => 'string',
-                        'username' => 'srting',
+                        'username' => 'string',
                         'company' => 'string',
                         'avatar_url' => 'string',
                         'github_id' => 'integer',

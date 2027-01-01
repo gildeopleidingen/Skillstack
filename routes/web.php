@@ -1,21 +1,20 @@
 <?php
 use Illuminate\Support\Facades\Route;
 use App\Models\Task;
+use App\Http\Controllers\HomeController;
 
-Route::get('/', function () {
-    return view('welcome');
-})->middleware('auth');
+Route::get('/', HomeController::class)
+        ->middleware('auth')
+        ->name('home');
 
-Route::get('/hello', function () {
-    return "Hello World";
-});
-
+// Example
 Route::get('/tasks', function () {
     $tasks = Task::orderBy('created_at', 'desc')->get();
 
     return view('tasks.index', ['tasks' => $tasks]);
 })->middleware('auth');
 
+// Example and flash(error) test
 Route::get('/flash-test', function () {
     return redirect('/login')->with('error', 'Flash messages work.');
 });

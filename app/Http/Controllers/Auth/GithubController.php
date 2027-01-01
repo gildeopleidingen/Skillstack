@@ -49,7 +49,7 @@ class GithubController extends Controller
 
                         Auth::login($user);
 
-                        return redirect('/tasks');
+                        return redirect('/');
                 } catch (\Throwable $th) {
                         report($th); // Log the error for debugging purposes    
                         $message = app()->isLocal() ? $th->getMessage() : 'An error occurred while trying to log in with GitHub.';
