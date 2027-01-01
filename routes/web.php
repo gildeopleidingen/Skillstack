@@ -20,6 +20,8 @@ Route::get('/flash-test', function () {
     return redirect('/login')->with('error', 'Flash messages work.');
 });
 
+Route::get('/quests/{quest}', [QuestController::class, 'show'])
+    ->name('quests.show');
 
 Route::middleware('auth')->post('/tech-selection',
         [TechSelectionController::class, 'update'])
