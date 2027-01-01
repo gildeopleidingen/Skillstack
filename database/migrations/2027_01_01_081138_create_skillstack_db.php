@@ -53,7 +53,7 @@ return new class extends Migration
                         $table->integer('score')->nullable();
 
                         $table->foreign('user_id')
-                              ->references('github_id')->on('user');
+                              ->references('github_id')->on('users');
 
                         $table->foreign('assignment_uuid')
                               ->references('uuid')->on('assignment');
@@ -139,7 +139,7 @@ return new class extends Migration
                         $table->primary(['user_github_id', 'tech_slug']);
 
                         $table->foreign('user_github_id')
-                              ->references('github_id')->on('user')
+                              ->references('github_id')->on('users')
                               ->cascadeOnDelete();
 
                         $table->foreign('tech_slug')
