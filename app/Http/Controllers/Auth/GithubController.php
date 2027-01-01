@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
 use App\Models\User;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 
 class GithubController extends Controller
 {
@@ -27,12 +28,15 @@ class GithubController extends Controller
         {
                 try {
                         $githubUser = Socialite::driver('github')->user();
-                        
+
+                        Log::debug(print_r($githubUser, true));
+
                         // Add a random password as GitHub does not provide a password
                         $password = Str::random(40);
                         $user = User::updateOrCreate(
                                 ['github_id' => $githubUser->getId()],
                                 [
+                                        
                                         'name' => $githubUser->getName() ?: $githubUser->getNickname(),
                                         'email' => $githubUser->getEmail(),
                                         'password' => bcrypt($password),

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'github_id'])]
+#[Fillable(['name', 'email', 'password', 'github_id', 'username', 'company', 'avatar_url'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -25,6 +25,11 @@ class User extends Authenticatable
         protected function casts(): array
         {
                 return [
+                        'name' => 'string',
+                        'email' => 'string',
+                        'username' => 'srting',
+                        'company' => 'string',
+                        'avatar_url' => 'string',
                         'github_id' => 'integer',
                         'email_verified_at' => 'datetime',
                         'password' => 'hashed',
