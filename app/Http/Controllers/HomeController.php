@@ -3,19 +3,18 @@
 //
 namespace App\Http\Controllers;
 
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Contracts\View\View;
+
 
 class HomeController extends Controller
 {
-        public function __invoke(): Response
+        public function __invoke(): View
         {
                 $user = request()->user();
-
                 // @TODO Load data
 
 
-                return Inertia::render('Home', [
+                return view('home', [
                         'user' => $user
                 ]);
         }
